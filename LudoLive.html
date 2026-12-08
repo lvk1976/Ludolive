@@ -96,6 +96,13 @@ input[type=checkbox],input[type=radio]{width:20px;height:20px;accent-color:var(-
 .step{display:flex;gap:12px;align-items:flex-start;line-height:1.45}
 .step b{width:28px;height:28px;border-radius:9px;background:var(--quiz);color:#14112B;display:flex;align-items:center;justify-content:center;flex-shrink:0}
 /* ---------- Scène projetée (1600×900) ---------- */
+.ef{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:0}.sc{position:absolute;inset:0;z-index:1}
+.ef-x{position:absolute;bottom:18px;animation:efx var(--dx) ease-in-out infinite alternate}
+.ef-e{display:block;font-size:var(--sz);line-height:1;animation:efy var(--dy) ease-out infinite alternate,efpop .6s ease-out;filter:drop-shadow(0 8px 10px rgba(0,0,0,.35))}
+@keyframes efy{from{transform:translateY(0) scale(1.08,.92)}12%{transform:translateY(-12px) scale(.96,1.05)}to{transform:translateY(calc(-1 * var(--h))) scale(1)}}
+@keyframes efx{from{transform:translateX(0) rotate(-6deg)}to{transform:translateX(var(--w)) rotate(6deg)}}
+@keyframes efpop{from{transform:scale(0)}70%{transform:scale(1.3)}to{transform:scale(1)}}
+.s-pop{animation:efpop .5s ease-out}
 .stage{position:absolute;left:0;top:0;width:1600px;height:900px;transform-origin:0 0;background:#14112B;color:#F5F3FF;font-family:Inter,sans-serif;overflow:hidden}
 .s-pad{position:absolute;inset:0;padding:48px 64px;display:flex;flex-direction:column;gap:30px}
 .s-head{display:flex;justify-content:space-between;align-items:center}
@@ -175,6 +182,7 @@ input[type=checkbox],input[type=radio]{width:20px;height:20px;accent-color:var(-
 .pl-grid.g16{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.pl-grid.g16 .pl-cell{min-height:78px;font-size:13px;padding:6px 4px}
 .pl-cell{min-height:96px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--txt);padding:8px 6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;font-size:13px;font-weight:700;cursor:pointer;line-height:1.15}
 .pl-cell small{font-size:11px;font-weight:500;color:var(--mut)}
+.pl-cell span,.pl-cell small{max-width:100%;overflow-wrap:anywhere;word-break:break-word;hyphens:auto;line-height:1.15}.pl-cell{overflow:hidden;min-width:0}.pl-cell.lg span{font-size:11px}.pl-cell.xl span{font-size:10px;letter-spacing:-.2px}.pl-grid.g16 .pl-cell.lg span{font-size:10px}.pl-grid.g16 .pl-cell.xl span{font-size:9px}
 .pl-cell.on{background:var(--bingo);color:#14112B;border-color:var(--bingo)}.pl-cell.on small{color:#14112B}
 .qrbox{width:220px;max-width:100%;aspect-ratio:1/1;border-radius:16px;overflow:hidden;background:#fff;flex-shrink:0}
 .s-qr{background:#F5F3FF;color:#14112B;border-radius:32px;padding:28px;display:flex;flex-direction:column;align-items:center;gap:14px;width:420px;flex-shrink:0}
@@ -219,7 +227,8 @@ input[type=checkbox],input[type=radio]{width:20px;height:20px;accent-color:var(-
 .s-row .sc{width:170px;text-align:right;font-family:'Bricolage Grotesque',sans-serif;font-size:38px}
 .s-ansv{display:flex;flex-direction:column;gap:14px}
 .s-ansv .s-ans{height:92px;font-size:30px}
-.pl-podium{display:flex;align-items:flex-end;justify-content:center;gap:8px;padding-top:6px}.pl-podium .pp{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}.pl-podium .nm{font-weight:700;font-size:14px;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}.pl-podium .sc{font-size:12px;color:var(--mut)}.pl-podium .blk{width:100%;border-radius:12px 12px 4px 4px;display:flex;align-items:flex-start;justify-content:center;padding-top:8px;font-size:26px;font-weight:800;color:#14112B}
+.pl-podium{display:flex;align-items:flex-end;justify-content:center;gap:8px;padding-top:6px}.pl-podium .pp{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}.pl-emo{font-size:30px;line-height:1}.pl-bigemo{font-size:64px;line-height:1;animation:efpop .5s ease-out}
+.pl-podium .nm{font-weight:700;font-size:14px;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}.pl-podium .sc{font-size:12px;color:var(--mut)}.pl-podium .blk{width:100%;border-radius:12px 12px 4px 4px;display:flex;align-items:flex-start;justify-content:center;padding-top:8px;font-size:26px;font-weight:800;color:#14112B}
 .pl-pos{font-size:24px}.pl-pos small{font-size:14px;color:var(--mut);font-weight:600}
 .s-ansv.six{gap:10px}.s-ansv.six .s-ans{height:66px;font-size:24px;border-radius:18px}.s-ansv.six .s-ans b{width:44px;height:44px;font-size:20px;border-radius:12px}
 .s-found{display:flex;flex-wrap:wrap;gap:10px}
@@ -1883,12 +1892,12 @@ function playerColor(p) { const cols = ['#FFD23F', '#FF6B9A', '#44E0F2', '#B79CF
 function sessOn() { return isEvent() && L.ri >= 0 && !['lobby', 'end'].includes(L.phase); }
 function sessRanking() {
  if (useTeams()) return SETUP.teams.map(t => ({ id: t.id, name: t.name, color: t.color, score: t.score - (t.base || 0), delta: t.score - (t.prev || 0) })).sort((a, b) => b.score - a.score);
- return Object.values(PLAYERS).filter(p => p.online || p.score - (p.base || 0) > 0).map(p => ({ id: p.pid, name: p.name, color: playerColor(p), score: p.score - (p.base || 0), delta: p.score - (p.prev || 0) })).sort((a, b) => b.score - a.score);
+ return Object.values(PLAYERS).filter(p => p.online || p.score - (p.base || 0) > 0).map(p => ({ id: p.pid, name: p.name, emo: p.emo, color: playerColor(p), score: p.score - (p.base || 0), delta: p.score - (p.prev || 0) })).sort((a, b) => b.score - a.score);
 }
 function ranking() { return sessOn() ? sessRanking() : rankingTotal(); }
 function rankingTotal() {
  if (useTeams()) return SETUP.teams.map(t => ({ id: t.id, name: t.name, color: t.color, score: t.score, delta: t.score - (t.prev || 0) })).sort((a, b) => b.score - a.score);
- return Object.values(PLAYERS).filter(p => p.online || p.score > 0).map(p => ({ id: p.pid, name: p.name, color: playerColor(p), score: p.score, delta: p.score - (p.prev || 0) })).sort((a, b) => b.score - a.score);
+ return Object.values(PLAYERS).filter(p => p.online || p.score > 0).map(p => ({ id: p.pid, name: p.name, emo: p.emo, color: playerColor(p), score: p.score, delta: p.score - (p.prev || 0) })).sort((a, b) => b.score - a.score);
 }
 function withChoices(it, correct, labels, n) { n = n || 4; const others = shuffle(Array.from(new Set(labels.filter(l => l && l !== correct)))).slice(0, n - 1); if (others.length < 3) return it; const a = shuffle([correct].concat(others)); it.a = a; it.c = a.indexOf(correct); return it; }
 function judge(ok, factor) {
@@ -1979,7 +1988,7 @@ function tvState() {
   ii: L.ii, n: L.items.length, t: Math.ceil(L.t), total: L.total, shown: L.shown, paused: L.paused,
   buzz: L.buzz && team(L.buzz) ? { name: team(L.buzz).name, color: team(L.buzz).color } : null,
   locked: L.locked.slice(), queue: L.queue.map(team).filter(Boolean).map(t => ({ name: t.name, color: t.color })), item: null, last: L.ri >= RL().length - 1, title: sessionTitle(), teamsOn: useTeams(), quick: isQuick(), event: isEvent(), ranking: ranking().slice(0, 10), general: isEvent() && L.phase === 'scores' ? rankingTotal().slice(0, 8) : null, results: isEvent() ? SESSION.results.filter(Boolean) : null, frac: fracNow(),
-  qr: { mode: modeQR() ? 'qr' : 'buzzers', join: joinUrl(), code: hostNet ? hostNet.code : '', local: !!(hostNet && hostNet.kind === 'local'), players: onlinePlayers().length, names: onlinePlayers().slice(0, 24).map(p => p.name), show: SESSION || UI.tab === 'live' ? (modeQR() || RL().some(x => x.type === 'bingo')) : true, welcome: !SESSION && UI.tab !== 'live' },
+  qr: { mode: modeQR() ? 'qr' : 'buzzers', join: joinUrl(), code: hostNet ? hostNet.code : '', local: !!(hostNet && hostNet.kind === 'local'), players: onlinePlayers().length, names: onlinePlayers().slice(0, 24).map(p => p.name), emos: onlinePlayers().slice(0, 60).map(p => p.emo || ''), plist: onlinePlayers().slice(0, 24).map(p => ({ name: p.name, emo: p.emo || '' })), show: SESSION || UI.tab === 'live' ? (modeQR() || RL().some(x => x.type === 'bingo')) : true, welcome: !SESSION && UI.tab !== 'live' },
   buzzBy: L.buzzBy && PLAYERS[L.buzzBy] ? PLAYERS[L.buzzBy].name : ''
  };
  if (screen === 'item' && r && it) {
@@ -2003,7 +2012,7 @@ function timerText() { const r = curRound(); if (!r) return ''; if (r.type === '
    ========================================================= */
 function promptFor(cat) { if (cat === 'Film') return 'Quel est ce film ?'; if (cat === 'Série TV') return 'Quelle est cette série ?'; if (cat === 'Autre') return 'Qu\'est-ce que c\'est ?'; return 'Qui est-ce ?'; }
 function stripHTML(st) {
- if (st.teamsOn === false) return '<div class="s-strip">' + (st.ranking || []).slice(0, 5).map((p, i) => '<div><span class="s-dot" style="background:' + esc(p.color) + '"></span>' + (i + 1) + '. ' + esc(p.name) + '<b>' + fmtPts(p.score) + '</b></div>').join('') + '</div>';
+ if (st.teamsOn === false) return '<div class="s-strip">' + (st.ranking || []).slice(0, 5).map((p, i) => '<div><span class="s-dot" style="background:' + esc(p.color) + '"></span>' + (i + 1) + '. ' + en(p) + '<b>' + fmtPts(p.score) + '</b></div>').join('') + '</div>';
  return '<div class="s-strip">' + st.teams.map(t => '<div class="' + (st.locked.includes(t.id) ? 'out' : '') + '"><span class="s-dot" style="background:' + esc(t.color) + '"></span>' + esc(t.name) + '<b>' + fmtPts(t.score) + '</b></div>').join('') + '</div>';
 }
 function bottomHTML(st) {
@@ -2025,7 +2034,7 @@ function stageHTML(st, imgOf) {
  if (st.screen === 'lobby' && st.qr && st.qr.show) {
   const q = st.qr.join ? qrSVG(st.qr.join) : '';
   const panel = st.qr.join ? '<div class="s-qr"><b>Scanne pour jouer</b><div class="q">' + (q || '') + '</div><span>' + esc(st.qr.join.replace(/^https?:\/\//, '')) + '</span></div>' : '<div class="s-qr"><b>Téléphones</b><span style="font-size:22px;word-break:normal">' + (st.qr.local ? 'Mode test sans serveur : le QR code apparaîtra ici dès que le serveur de salle sera branché.' : 'Connexion au serveur…') + '</span></div>';
-  return '<div class="s-pad" style="flex-direction:row;align-items:center;gap:64px;padding:64px 80px"><div style="flex:1;display:flex;flex-direction:column;gap:26px"><div class="s-logo" style="font-size:96px">LUDO<span>LIVE</span></div><div class="s-title" style="font-size:56px">' + esc(st.qr.welcome ? 'Bienvenue !' : (st.title || st.gameName)) + '</div>' + (st.qr.welcome ? '<div class="s-sub">Scannez le QR code pour rejoindre la soirée</div>' : '') + '<div class="s-sub">' + st.qr.players + ' joueur' + (st.qr.players > 1 ? 's' : '') + ' connecté' + (st.qr.players > 1 ? 's' : '') + '</div><div class="s-teams" style="justify-content:flex-start">' + st.qr.names.map(n => '<div class="s-team" style="font-size:22px;padding:10px 18px">' + esc(n) + '</div>').join('') + '</div></div>' + panel + '</div>';
+  return '<div class="s-pad" style="flex-direction:row;align-items:center;gap:64px;padding:64px 80px"><div style="flex:1;display:flex;flex-direction:column;gap:26px"><div class="s-logo" style="font-size:96px">LUDO<span>LIVE</span></div><div class="s-title" style="font-size:56px">' + esc(st.qr.welcome ? 'Bienvenue !' : (st.title || st.gameName)) + '</div>' + (st.qr.welcome ? '<div class="s-sub">Scannez le QR code pour rejoindre la soirée</div>' : '') + '<div class="s-sub">' + st.qr.players + ' joueur' + (st.qr.players > 1 ? 's' : '') + ' connecté' + (st.qr.players > 1 ? 's' : '') + '</div><div class="s-teams" style="justify-content:flex-start">' + (st.qr.plist || st.qr.names.map(n => ({ name: n }))).map(p => '<div class="s-team s-pop" style="font-size:22px;padding:10px 18px">' + en(p) + '</div>').join('') + '</div></div>' + panel + '</div>';
  }
  if (st.screen === 'lobby') {
   return '<div class="s-center"><div class="s-logo">LUDO<span>LIVE</span></div><div class="s-title" style="font-size:72px">' + esc(st.title || st.gameName) + '</div><div class="s-sub">La partie va bientôt commencer</div><div class="s-teams">' + st.teams.map(t => '<div class="s-team"><span class="s-dot" style="background:' + esc(t.color) + '"></span>' + esc(t.name) + '</div>').join('') + '</div></div>';
@@ -2035,7 +2044,7 @@ function stageHTML(st, imgOf) {
  }
  if (st.screen === 'board') {
   const rk = st.ranking || [], unit = st.round && st.round.type === 'quiz' ? 'Question' : st.round && st.round.type === 'mosaic' ? 'Image' : 'Extrait';
-  return '<div class="s-center" style="gap:26px"><div class="s-kicker">Classement · ' + unit + ' ' + (st.ii + 1) + ' / ' + st.n + '</div><div style="display:flex;flex-direction:column;gap:12px;width:1250px">' + (rk.length ? rk.slice(0, 8).map((p, i) => '<div class="s-row' + (i === 0 ? ' first' : '') + '"><span class="rk">' + (i + 1) + '</span><span class="s-dot" style="background:' + esc(p.color) + ';width:22px;height:22px"></span><span class="nm">' + esc(p.name) + '</span><span class="dl' + (p.delta > 0 ? '' : ' zero') + '">+' + fmtPts(Math.max(0, p.delta)) + '</span><span class="sc">' + fmtPts(p.score) + '</span></div>').join('') : '<div class="s-sub">Aucun joueur pour l\'instant.</div>') + '</div></div>';
+  return '<div class="s-center" style="gap:26px"><div class="s-kicker">Classement · ' + unit + ' ' + (st.ii + 1) + ' / ' + st.n + '</div><div style="display:flex;flex-direction:column;gap:12px;width:1250px">' + (rk.length ? rk.slice(0, 8).map((p, i) => '<div class="s-row' + (i === 0 ? ' first' : '') + '"><span class="rk">' + (i + 1) + '</span><span class="s-dot" style="background:' + esc(p.color) + ';width:22px;height:22px"></span><span class="nm">' + en(p) + '</span><span class="dl' + (p.delta > 0 ? '' : ' zero') + '">+' + fmtPts(Math.max(0, p.delta)) + '</span><span class="sc">' + fmtPts(p.score) + '</span></div>').join('') : '<div class="s-sub">Aucun joueur pour l\'instant.</div>') + '</div></div>';
  }
  if (st.screen === 'scores' || st.screen === 'end') {
   const sorted = (st.ranking && st.ranking.length ? st.ranking : st.teams).slice().sort((a, b) => b.score - a.score);
@@ -2043,14 +2052,14 @@ function stageHTML(st, imgOf) {
    const podium = [sorted[1], sorted[0], sorted[2]];
    const heights = [230, 320, 170];
    const ranks = [2, 1, 3];
-   return '<div class="s-center" style="gap:40px"><div class="s-kicker">Classement final</div><div class="s-title" style="font-size:80px">' + (sorted[0] ? (st.teamsOn === false ? 'Bravo ' : 'Bravo à l\'équipe ') + esc(sorted[0].name) + ' !' : 'Fin de la partie') + '</div><div class="s-podium">' + podium.map((t, i) => t ? '<div class="s-pod"><div class="nm">' + esc(t.name) + '</div><div class="blk" style="height:' + heights[i] + 'px;background:' + esc(t.color) + '"><b>' + ranks[i] + '</b><span class="sc">' + fmtPts(t.score) + ' pts</span></div></div>' : '<div class="s-pod"></div>').join('') + '</div>' + (st.results && st.results.length ? '<div class="s-teams" style="max-width:1600px">' + st.results.map((x, i) => '<div class="s-team" style="font-size:22px;padding:10px 18px">Session ' + (i + 1) + ' · ' + esc(x.title.split(' · ')[0]) + ' : <b>' + esc(x.top[0] || '—') + '</b></div>').join('') + '</div>' : '') + '</div>';
+   return '<div class="s-center" style="gap:40px"><div class="s-kicker">Classement final</div><div class="s-title" style="font-size:80px">' + (sorted[0] ? (st.teamsOn === false ? 'Bravo ' : 'Bravo à l\'équipe ') + en(sorted[0]) + ' !' : 'Fin de la partie') + '</div><div class="s-podium">' + podium.map((t, i) => t ? '<div class="s-pod"><div class="nm">' + en(t) + '</div><div class="blk" style="height:' + heights[i] + 'px;background:' + esc(t.color) + '"><b>' + ranks[i] + '</b><span class="sc">' + fmtPts(t.score) + ' pts</span></div></div>' : '<div class="s-pod"></div>').join('') + '</div>' + (st.results && st.results.length ? '<div class="s-teams" style="max-width:1600px">' + st.results.map((x, i) => '<div class="s-team" style="font-size:22px;padding:10px 18px">Session ' + (i + 1) + ' · ' + esc(x.title.split(' · ')[0]) + ' : <b>' + esc(x.top[0] || '—') + '</b></div>').join('') + '</div>' : '') + '</div>';
   }
   if (st.event && st.general) {
-   const col = (title, list) => { const mx = Math.max(1, ...list.map(t => t.score)); return '<div style="flex:1;display:flex;flex-direction:column;gap:18px"><div class="s-kicker" style="text-align:left">' + title + '</div><div class="s-bars" style="width:100%">' + list.slice(0, 6).map((t, i) => '<div class="s-bar" style="grid-template-columns:260px 1fr 130px"><span class="n"><span class="s-dot" style="background:' + esc(t.color) + '"></span>' + (i + 1) + '. ' + esc(t.name) + '</span><span class="t"><i style="width:' + Math.max(2, Math.round(Math.max(0, t.score) / mx * 100)) + '%;background:' + esc(t.color) + '"></i></span><span class="v">' + fmtPts(t.score) + '</span></div>').join('') + '</div></div>'; };
+   const col = (title, list) => { const mx = Math.max(1, ...list.map(t => t.score)); return '<div style="flex:1;display:flex;flex-direction:column;gap:18px"><div class="s-kicker" style="text-align:left">' + title + '</div><div class="s-bars" style="width:100%">' + list.slice(0, 6).map((t, i) => '<div class="s-bar" style="grid-template-columns:260px 1fr 130px"><span class="n"><span class="s-dot" style="background:' + esc(t.color) + '"></span>' + (i + 1) + '. ' + en(t) + '</span><span class="t"><i style="width:' + Math.max(2, Math.round(Math.max(0, t.score) / mx * 100)) + '%;background:' + esc(t.color) + '"></i></span><span class="v">' + fmtPts(t.score) + '</span></div>').join('') + '</div></div>'; };
    return '<div class="s-center" style="gap:30px"><div class="s-title" style="font-size:64px">Fin de la session ' + (st.round.idx + 1) + ' / ' + st.round.count + '</div><div style="display:flex;gap:70px;width:1500px">' + col('Session · ' + esc(st.round.title), sorted) + col('Classement général', st.general) + '</div></div>';
   }
   const max = Math.max(1, ...sorted.map(t => t.score)); sorted.splice(8);
-  return '<div class="s-center" style="gap:36px"><div class="s-kicker">' + (st.round ? 'Après la manche ' + (st.round.idx + 1) + ' / ' + st.round.count : 'Classement') + '</div><div class="s-title" style="font-size:80px">Classement</div><div class="s-bars">' + sorted.map((t, i) => '<div class="s-bar"><span class="n"><span class="s-dot" style="background:' + esc(t.color) + '"></span>' + (i + 1) + '. ' + esc(t.name) + '</span><span class="t"><i style="width:' + Math.max(2, Math.round(Math.max(0, t.score) / max * 100)) + '%;background:' + esc(t.color) + '"></i></span><span class="v">' + fmtPts(t.score) + '</span></div>').join('') + '</div></div>';
+  return '<div class="s-center" style="gap:36px"><div class="s-kicker">' + (st.round ? 'Après la manche ' + (st.round.idx + 1) + ' / ' + st.round.count : 'Classement') + '</div><div class="s-title" style="font-size:80px">Classement</div><div class="s-bars">' + sorted.map((t, i) => '<div class="s-bar"><span class="n"><span class="s-dot" style="background:' + esc(t.color) + '"></span>' + (i + 1) + '. ' + en(t) + '</span><span class="t"><i style="width:' + Math.max(2, Math.round(Math.max(0, t.score) / max * 100)) + '%;background:' + esc(t.color) + '"></i></span><span class="v">' + fmtPts(t.score) + '</span></div>').join('') + '</div></div>';
  }
  if (!st.item || !st.round) return '<div class="s-center"><div class="s-logo">LUDO<span>LIVE</span></div></div>';
  const head = '<div class="s-head"><div class="s-hl"><span class="s-badge" style="background:' + fam.color + '">' + fam.name + '</span><span class="s-meta">' + esc(st.round.type === 'quiz' ? st.item.theme : st.round.title) + '</span><span class="s-meta">' + (st.round.type === 'blind' ? 'Extrait ' : st.round.type === 'mosaic' ? 'Image ' : st.round.type === 'bingo' ? 'Morceau ' : 'Question ') + (st.ii + 1) + ' / ' + st.n + '</span></div><div class="s-logo-sm">LUDO<span>LIVE</span></div></div>';
@@ -2100,6 +2109,25 @@ function stageHTML(st, imgOf) {
  }
  return '';
 }
+function paintStage(stage, st, imgOf) {
+ let ef = stage.querySelector(':scope > .ef'), sc = stage.querySelector(':scope > .sc');
+ if (!sc) { stage.innerHTML = ''; ef = document.createElement('div'); ef.className = 'ef'; sc = document.createElement('div'); sc.className = 'sc'; stage.appendChild(ef); stage.appendChild(sc); }
+ sc.innerHTML = stageHTML(st, imgOf);
+ const on = st && (st.screen === 'lobby' || st.screen === 'end' || st.screen === 'scores') && st.qr;
+ const want = on ? (st.qr.emos || []).filter(Boolean) : [];
+ const have = {}; Array.from(ef.children).forEach(el => { have[el.dataset.e] = el; });
+ Object.keys(have).forEach(k => { if (!want.includes(k)) have[k].remove(); });
+ want.forEach((e, i) => {
+  if (have[e]) return;
+  const x = document.createElement('div'); x.className = 'ef-x'; x.dataset.e = e;
+  const left = 2 + Math.random() * 86, w = (Math.random() < .5 ? -1 : 1) * (60 + Math.random() * 160);
+  x.style.left = left + '%'; x.style.setProperty('--dx', (3 + Math.random() * 4).toFixed(2) + 's'); x.style.setProperty('--w', w.toFixed(0) + 'px');
+  const sp = document.createElement('span'); sp.className = 'ef-e'; sp.textContent = e;
+  sp.style.setProperty('--sz', (54 + Math.random() * 30).toFixed(0) + 'px'); sp.style.setProperty('--dy', (0.55 + Math.random() * 0.5).toFixed(2) + 's'); sp.style.setProperty('--h', (90 + Math.random() * 220).toFixed(0) + 'px');
+  sp.style.animationDelay = '-' + (Math.random()).toFixed(2) + 's, 0s';
+  x.appendChild(sp); ef.appendChild(x);
+ });
+}
 function fitStage(stage, box) {
  const w = box.clientWidth, h = box.clientHeight; if (!w || !h) return;
  const s = Math.min(w / 1600, h / 900);
@@ -2110,7 +2138,7 @@ function drawPreviews(st) {
  document.querySelectorAll('[data-stage]').forEach(box => {
   let stage = box.querySelector('.stage');
   if (!stage) { stage = document.createElement('div'); stage.className = 'stage'; box.appendChild(stage); }
-  stage.innerHTML = stageHTML(st, hostImg);
+  paintStage(stage, st, hostImg);
   fitStage(stage, box);
  });
 }
@@ -2152,7 +2180,7 @@ function startTV() {
  tvPing = setInterval(() => toHost({ type: 'ping' }), 2000);
  setTimeout(() => { const h = $('#tvhint'); if (h) h.style.opacity = '0'; }, 8000);
 }
-function drawTV() { const s = $('#tvstage'); if (s) s.innerHTML = stageHTML(TVS, id => IMGS[id] || ''); }
+function drawTV() { const s = $('#tvstage'); if (s) paintStage(s, TVS, id => IMGS[id] || ''); }
 function fitTV() { const s = $('#tvstage'), b = $('#tv'); if (s && b) fitStage(s, b); }
 function becomeProjection() { location.hash = 'projection'; startTV(); }
 
@@ -2425,8 +2453,27 @@ function bingoEditor() {
    '<span class="mut small">Un titre par ligne. Ce qui est avant le « | » s\'affiche dans la case des joueurs, ce qui est après est un détail (artiste, compositeur, slogan…). ' + (th.kind === 'pub' ? 'Pour les pubs, mets la marque avant le « | ».' : th.kind === 'film' ? 'Pour les films, mets le nom du film avant le « | ».' : '') + ' Environ 50 titres par thème, c\'est idéal.</span>' +
    '<textarea id="btbox" rows="16">' + esc(txt) + '</textarea>' +
    '<div class="btns"><button type="button" class="btn" data-act="bt-save">Enregistrer</button><label class="btn ghost" style="cursor:pointer">Ajouter des fichiers audio<input type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg,.aac" multiple data-file="baudio" style="display:none"></label><button type="button" class="btn ghost" data-act="bt-del">Supprimer ce thème</button><span class="mut small">' + th.items.length + ' titres' + (audioN ? ' · ' + audioN + ' avec fichier audio' : '') + '</span></div>' +
-   '<span class="mut small">Fichiers audio (facultatif) : nomme-les comme le titre de la case (ex. « Billie Jean.mp3 » ou « Michael Jackson - Billie Jean.mp3 ») et l\'appli les associe et les joue toute seule. Sans fichier, l\'appli t\'affiche le titre à lancer depuis ton lecteur.</span></div>' : '') + '</div>' +
+   '<span class="mut small">Fichiers audio : sélectionne d\'un coup tous les MP3 du thème. L\'appli reconnaît le titre dans le nom du fichier (« Billie Jean.mp3 », « Michael Jackson - Billie Jean.mp3 », « 03 - Billie Jean (Official Video).mp3 »…), même avec une petite faute. Pour ceux qu\'elle ne reconnaît pas, utilise « Associer » dans la liste ci-dessous. Au bingo, « Morceau suivant » lance alors la musique tout seul.</span>' + bingoAudioList(th) + '</div>' : '') + '</div>' +
   bingoListEditor();
+}
+function cleanFileName(n) { return String(n).replace(/^\s*\d{1,3}\s*[-._)]\s*/, '').replace(/[\[(][^\])]*(official|officiel|clip|video|vidéo|audio|lyrics?|paroles|hd|remaster|version|générique|generique)[^\])]*[\])]/gi, '').replace(/_/g, ' ').replace(/\s+/g, ' ').trim(); }
+function matchItem(th, fileName) {
+ const f = normAns(fileName), parts = fileName.split(/\s+-\s+/).map(normAns);
+ let best = null, bestScore = 99;
+ th.items.forEach(x => {
+  const l = normAns(x.label), s2 = normAns(x.sub || ''); if (!l) return;
+  const cands = [f].concat(parts);
+  let sc = Math.min(...cands.map(c => lev(c, l)));
+  if (s2) sc = Math.min(sc, lev(f, normAns(x.sub + ' ' + x.label)), lev(f, normAns(x.label + ' ' + x.sub)));
+  if (l.length >= 5 && (' ' + f + ' ').includes(' ' + l + ' ')) sc = Math.min(sc, 0.5);
+  if (sc <= tolFor(l) && sc < bestScore) { best = x; bestScore = sc; }
+ });
+ return best;
+}
+function bingoAudioList(th) {
+ const n = th.items.filter(x => x.url).length;
+ return '<details' + (UI.bopen ? ' open' : '') + ' data-act="bt-open"><summary style="cursor:pointer;font-weight:700">Musiques : ' + n + ' / ' + th.items.length + ' titres ont leur fichier audio</summary><div class="list" style="gap:4px;margin-top:8px;max-height:420px;overflow:auto">' +
+  th.items.map(x => '<div class="btns" style="flex-wrap:nowrap;gap:8px;padding:4px 0;border-bottom:1px solid var(--line)"><span style="width:22px;text-align:center;color:' + (x.url ? 'var(--ok)' : 'var(--mut)') + '">' + (x.url ? '✓' : '·') + '</span><span style="flex:1;min-width:0">' + esc(x.label) + (x.sub ? ' <span class="mut small">' + esc(x.sub) + '</span>' : '') + '</span>' + (x.url ? '<button type="button" class="btn ghost" style="min-height:32px;padding:0 10px" data-act="bt-play" data-id="' + esc(x.id) + '">▶</button>' : '') + '<label class="btn ghost" style="min-height:32px;padding:0 10px;cursor:pointer">' + (x.url ? 'Changer' : 'Associer') + '<input type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg,.aac" data-file="bitem" data-id="' + esc(x.id) + '" style="display:none"></label></div>').join('') + '</div></details>';
 }
 function bingoListEditor() {
  const pool = bingoPool().length;
@@ -2493,6 +2540,8 @@ const ACT = {
  'ev-again': () => { if (!isEvent()) return; SESSION.results = []; resetScores(); resetLive(); renderApp(); broadcast(); sendPState(); sendYouAll(); },
  'ev-quit': () => { resetLive(); SESSION = null; UI.tab = 'event'; renderApp(); broadcast(); sendPState(); sendYouAll(); },
  'bingo-tie': () => { const b = L.bingo; if (!b || b.winners.length < 2) return; const w = b.winners[Math.floor(Math.random() * b.winners.length)]; b.tie = w.name; b.flash = { name: w.name + ' (tirage au sort)', team: w.team, kind: 'carton', at: Date.now() }; beep(); update(); },
+ 'bt-play': d => { const th = bTheme(UI.btheme), it = th && th.items.find(x => x.id === d.id); if (!it || !it.url) return; try { if (audio.src === it.url && !audio.paused) { audio.pause(); return; } audio.src = it.url; audio.currentTime = 0; audio.play(); } catch (e) {} },
+ 'bt-open': (d, el, e) => { if (e && e.target && e.target.tagName === 'SUMMARY') UI.bopen = !el.open; },
  'bt-pick': d => { UI.btheme = d.id; renderView(); },
  'bt-add': () => { const el = $('#newbtheme'); const name = (el && el.value.trim()) || 'Nouveau thème'; const t = { id: 'bt-' + uid(), name: name.slice(0, 60), kind: 'song', items: [] }; SETUP.bingoThemes.push(t); UI.btheme = t.id; saveSetup(); renderView(); },
  'bt-del': () => { const th = bTheme(UI.btheme); if (!th || SETUP.bingoThemes.length < 2) { toast('Garde au moins un thème.'); return; } SETUP.bingoThemes = SETUP.bingoThemes.filter(t => t !== th); UI.btheme = null; saveSetup(); renderView(); },
@@ -2618,16 +2667,21 @@ async function onFiles(el) {
   UI.discFilter = 'Tous';
   renderView(); toast(ok + ' image' + (ok > 1 ? 's ajoutées' : ' ajoutée') + '.');
  }
+ if (el.dataset.file === 'bitem') {
+  const th = bTheme(UI.btheme), it = th && th.items.find(x => x.id === el.dataset.id), f = files[0];
+  if (it && f) { it.url = URL.createObjectURL(f); audioPut({ id: it.id, title: it.label, artist: it.sub, theme: th.id }, f); UI.bopen = true; renderView(); toast('Fichier associé à « ' + it.label + ' ».'); }
+  el.value = ''; return;
+ }
  if (el.dataset.file === 'baudio') {
   const th = bTheme(UI.btheme); if (!th) return; let n = 0, added = 0;
   files.forEach(f => {
    if (!/^audio\//.test(f.type) && !/\.(mp3|m4a|wav|ogg|aac|flac)$/i.test(f.name)) return;
-   const nm = baseName(f.name), parts = nm.split(/\s+-\s+/), k1 = normAns(nm), k2 = normAns(parts.slice(1).join(' ')), k0 = normAns(parts[0]);
-   let it = th.items.find(x => [k1, k2, k0].includes(normAns(x.label)) || (x.sub && (normAns(x.sub + ' ' + x.label) === k1 || normAns(x.label + ' ' + x.sub) === k1)));
+   const nm = cleanFileName(baseName(f.name)), parts = nm.split(/\s+-\s+/);
+   let it = matchItem(th, nm);
    if (!it) { it = { id: 'bi' + uid(), label: (parts.length > 1 ? parts.slice(1).join(' - ') : nm).slice(0, 80), sub: parts.length > 1 ? parts[0].slice(0, 80) : '' }; th.items.push(it); added++; }
    it.url = URL.createObjectURL(f); audioPut({ id: it.id, title: it.label, artist: it.sub, theme: th.id }, f); n++;
   });
-  saveSetup(); renderView(); toast(n + ' fichier' + (n > 1 ? 's' : '') + ' audio associé' + (n > 1 ? 's' : '') + (added ? ' (' + added + ' nouveau' + (added > 1 ? 'x' : '') + ' titre' + (added > 1 ? 's' : '') + ')' : '') + '.');
+  UI.bopen = true; saveSetup(); renderView(); toast(n + ' fichier' + (n > 1 ? 's' : '') + ' audio associé' + (n > 1 ? 's' : '') + (added ? ' (' + added + ' nouveau' + (added > 1 ? 'x' : '') + ' titre' + (added > 1 ? 's' : '') + ')' : '') + '.');
  }
  if (el.dataset.file === 'audio') {
   files.forEach(f => {
@@ -2737,6 +2791,9 @@ function netLabel() {
 }
 
 /* ---------- Joueurs connectés (côté animateur) ---------- */
+const EMOS = ['🦊','🐼','🐸','🦁','🐯','🐨','🐵','🐙','🦄','🐝','🐢','🦖','🐳','🦉','🐧','🐰','🐻','🐶','🐱','🦋','🐞','🦀','🦩','🐲','🍕','🍩','🌮','🍔','🍓','🍉','🥑','🌶️','🎸','🎺','🥁','🎷','🎧','🎤','🚀','🛸','⚡','🔥','🌈','⭐','🍀','🌵','🎈','🎉','👑','💎','🎩','🕶️','👽','🤖','👻','🎃','⚽','🏀','🎳','🎯'];
+function pickEmo(pid) { const used = new Set(Object.values(PLAYERS).filter(p => p.online && p.pid !== pid).map(p => p.emo)); const free = EMOS.filter(e => !used.has(e)); const pool = free.length ? free : EMOS; return pool[Math.floor(Math.random() * pool.length)]; }
+function en(p) { return (p && p.emo ? p.emo + ' ' : '') + esc(p ? p.name : ''); }
 function cleanName(n) { return String(n || 'Joueur').replace(/\s+/g, ' ').trim().slice(0, 24) || 'Joueur'; }
 function onlinePlayers() { return Object.values(PLAYERS).filter(p => p.online); }
 function smallestTeam() {
@@ -2757,6 +2814,7 @@ function onNetEvent(ev) {
   p.online = true; p.name = cleanName(ev.name || p.name);
   if (ev.team && team(ev.team)) p.team = ev.team;
   if (!p.team || !team(p.team)) p.team = smallestTeam();
+  if (!p.emo) p.emo = pickEmo(p.pid);
   ensureCard(p.pid);
   sendYou(p.pid); sendPState(p.pid);
   playersChanged();
@@ -2809,6 +2867,7 @@ function onPlayerMsg(pid, d) {
  }
  if (d.type === 'buzz') { if (modeQR() && !isMCQ() && r && (r.type === 'mosaic' || r.type === 'blind') && p.team) buzz(p.team, pid); return; }
  if (d.type === 'guess') { onGuess(pid, d.text); return; }
+ if (d.type === 'emoji') { p.emo = pickEmo(pid); savePlayers(); sendYou(pid); playersChanged(); return; }
  if (d.type === 'bingo') { claimBingo(pid, Array.isArray(d.marks) ? d.marks.map(String) : []); return; }
 }
 
@@ -2819,7 +2878,7 @@ function pState() {
   teams: SETUP.teams.map(t => ({ id: t.id, name: t.name, color: t.color })),
   round: r ? { type: r.type, idx: L.ri, count: RL().length, title: roundTitle(r), id: r.id } : null, screen: 'watch' };
  if (L.phase === 'lobby' || L.phase === 'intro') st.screen = r && r.type === 'bingo' && L.phase === 'intro' ? 'bingo' : 'lobby';
- else if (L.phase === 'scores' || L.phase === 'end' || L.phase === 'board') { st.screen = L.phase === 'board' ? 'board' : 'scores'; st.ranking = ranking().slice(0, 10).map(x => ({ id: x.id, name: x.name, color: x.color, score: x.score, delta: x.delta })); st.event = isEvent(); if (isEvent()) st.general = rankingTotal().slice(0, 5).map(x => ({ id: x.id, name: x.name, color: x.color, score: x.score })); st.final = L.phase === 'end'; st.n = L.ii + 1; st.of = L.items.length; st.kind = r ? r.type : ''; }
+ else if (L.phase === 'scores' || L.phase === 'end' || L.phase === 'board') { st.screen = L.phase === 'board' ? 'board' : 'scores'; st.ranking = ranking().slice(0, 10).map(x => ({ id: x.id, name: x.name, emo: x.emo, color: x.color, score: x.score, delta: x.delta })); st.event = isEvent(); if (isEvent()) st.general = rankingTotal().slice(0, 5).map(x => ({ id: x.id, name: x.name, emo: x.emo, color: x.color, score: x.score })); st.final = L.phase === 'end'; st.n = L.ii + 1; st.of = L.items.length; st.kind = r ? r.type : ''; }
  else if (r && r.type === 'bingo') st.screen = 'bingo';
  else if (isText()) { st.screen = 'guess'; st.guess = { id: it.id, q: promptFor(it.cat), open: L.phase === 'play' && !L.paused, answer: L.shown ? it.answer : '', n: L.ii + 1, of: L.items.length, frac: fracNow(), max: MAX_TRIES }; }
  else if (isMCQ()) { st.screen = 'quiz'; st.quiz = { id: it.id, q: r.type === 'quiz' ? it.q : r.type === 'blind' ? 'Quel est ce morceau ?' : promptFor(it.cat), a: it.a, open: L.phase === 'play' && !L.paused, c: L.shown ? it.c : -1, t: Math.ceil(L.t), total: L.total, frac: fracNow(), n: L.ii + 1, of: L.items.length, kind: r.type }; }
@@ -2831,7 +2890,7 @@ function youState(pid) {
  const p = PLAYERS[pid]; const r = curRound();
  const rk = ranking(), ri = rk.findIndex(x => x.id === (useTeams() ? p.team : pid));
  const gk = rankingTotal(), gi = gk.findIndex(x => x.id === (useTeams() ? p.team : pid)), me = rk[ri];
- const y = { type: 'you', rank: ri + 1, of: rk.length, pts: me && !useTeams() ? me.score : p.score - (sessOn() ? (p.base || 0) : 0), event: isEvent(), grank: gi + 1, gscore: gk[gi] ? gk[gi].score : 0, sess: isEvent() && L.ri >= 0 ? L.ri + 1 : 0, teamsOn: useTeams(), pid, name: p.name, team: p.team, score: p.score, answer: L.answers && L.answers[pid] ? L.answers[pid].choice : null, guess: L.answers && L.answers[pid] && L.answers[pid].tries != null ? { tries: L.answers[pid].tries, ok: L.answers[pid].ok, pts: L.answers[pid].pts, last: L.answers[pid].last || '' } : null, result: p.lastResult || null, claim: p.claimMsg || null, card: null, cardKey: null };
+ const y = { type: 'you', emo: p.emo || '', rank: ri + 1, of: rk.length, pts: me && !useTeams() ? me.score : p.score - (sessOn() ? (p.base || 0) : 0), event: isEvent(), grank: gi + 1, gscore: gk[gi] ? gk[gi].score : 0, sess: isEvent() && L.ri >= 0 ? L.ri + 1 : 0, teamsOn: useTeams(), pid, name: p.name, team: p.team, score: p.score, answer: L.answers && L.answers[pid] ? L.answers[pid].choice : null, guess: L.answers && L.answers[pid] && L.answers[pid].tries != null ? { tries: L.answers[pid].tries, ok: L.answers[pid].ok, pts: L.answers[pid].pts, last: L.answers[pid].last || '' } : null, result: p.lastResult || null, claim: p.claimMsg || null, card: null, cardKey: null };
  if (r && r.type === 'bingo' && L.cards && L.cards[pid]) {
   const byId = {}; L.items.forEach(x => { byId[x.id] = x; });
   y.card = L.cards[pid].map(id => ({ id, title: (byId[id] || {}).title || '?', artist: (byId[id] || {}).artist || '' }));
@@ -3038,6 +3097,7 @@ function onPlayerData(d) {
 function plTeam() { return PL.st && PL.st.teams ? PL.st.teams.find(t => t.id === PL.team) : null; }
 function plMarks() { const k = PL.you && PL.you.cardKey; if (!k) return new Set(); try { return new Set(JSON.parse(sGet('ludolive-marks-' + k) || '[]')); } catch (e) { return new Set(); } }
 function plSaveMarks(set) { const k = PL.you && PL.you.cardKey; if (k) sSet('ludolive-marks-' + k, JSON.stringify(Array.from(set))); }
+function longestWord(t) { return Math.max(0, ...String(t || '').split(/[\s-]+/).map(w => w.length)); }
 function guessKey() { const st = PL.st || {}, g = (PL.you || {}).guess || {}; return st.screen === 'guess' && st.guess ? [st.guess.id, st.guess.open, st.guess.answer, g.tries, g.ok].join('|') : ''; }
 function renderPlayer() {
  if (!isPlayer) return;
@@ -3048,7 +3108,7 @@ function renderPlayer() {
  if (!PL.joined && ae && (ae.id === 'plname' || ae.id === 'plcode')) { const sel = $('#plteam'); if (sel && PL.st) sel.innerHTML = teamOptions(sel.value); return; }
  const t = plTeam();
  const dot = PL.status === 'ok' ? 'ok' : (PL.status === 'connecting' ? 'warn' : 'warn');
- let h = '<div class="pl"><div class="pl-top"><div class="logo">LUDO<span>LIVE</span></div>' + (PL.joined && t && (!PL.st || PL.st.teamsOn !== false) ? '<span class="pl-chip" style="background:' + esc(t.color) + '">' + esc(t.name) + '</span>' : '<span class="status ' + dot + '">' + (PL.mode === 'local' ? 'Téléphone de test' : PL.status === 'ok' ? 'Connecté' : 'Connexion…') + '</span>') + '</div>';
+ let h = '<div class="pl"><div class="pl-top"><div class="logo">LUDO<span>LIVE</span></div>' + (PL.joined && t && (!PL.st || PL.st.teamsOn !== false) ? '<span class="pl-chip" style="background:' + esc(t.color) + '">' + (PL.you && PL.you.emo ? PL.you.emo + ' ' : '') + esc(t.name) + '</span>' : PL.joined && PL.you && PL.you.emo ? '<span class="pl-emo">' + PL.you.emo + '</span>' : '<span class="status ' + dot + '">' + (PL.mode === 'local' ? 'Téléphone de test' : PL.status === 'ok' ? 'Connecté' : 'Connexion…') + '</span>') + '</div>';
  if (PL.status === 'hostgone') h += '<div class="help small">L\'animateur s\'est déconnecté. La partie reprendra dès son retour.</div>';
  if (PL.status === 'lost') h += '<div class="help small">Connexion perdue, nouvel essai…</div>';
  if (!PL.joined) h += plJoinHTML();
@@ -3070,7 +3130,7 @@ function plScreenHTML() {
  const sup = n => n === 1 ? 'ᵉʳ' : 'ᵉ';
  const score = '<div class="pl-score"><div style="display:flex;flex-direction:column;gap:2px"><span class="mut small">' + (y.event && y.sess ? 'Session ' + y.sess + ' · tes points' : 'Tes points') + '</span><b>' + fmtPts(y.pts != null ? y.pts : (y.score || 0)) + '</b></div>' + (y.rank ? '<div style="text-align:right;display:flex;flex-direction:column;gap:2px"><span class="mut small">' + (y.teamsOn ? 'Ton équipe' : 'Ta place') + '</span><b class="pl-pos">' + y.rank + sup(y.rank) + ' <small>/ ' + y.of + '</small></b></div>' : '') + '</div>' + (y.event && y.sess && y.grank ? '<span class="mut small" style="text-align:center">Classement général : ' + y.grank + sup(y.grank) + ' · ' + fmtPts(y.gscore) + ' pts</span>' : '');
  if (st.screen === 'lobby') {
-  return '<h1 style="font-size:30px">C\'est bon, ' + esc(y.name || PL.name) + '&#160;!</h1><p class="mut" style="margin:0">Tu es dans la partie. Regarde le grand écran : l\'animateur va lancer le jeu.</p>' + (st.title ? '<div class="help"><span class="mut small">Au programme</span><b>' + esc(st.title) + '</b></div>' : '') +
+  return (y.emo ? '<div style="display:flex;align-items:center;gap:14px"><span class="pl-bigemo">' + y.emo + '</span><button type="button" class="btn ghost" data-pact="emoji">Changer d\'avatar</button></div>' : '') + '<h1 style="font-size:30px">C\'est bon, ' + esc(y.name || PL.name) + '&#160;!</h1><p class="mut" style="margin:0">Tu es dans la partie. Regarde le grand écran : l\'animateur va lancer le jeu.</p>' + (st.title ? '<div class="help"><span class="mut small">Au programme</span><b>' + esc(st.title) + '</b></div>' : '') +
    (st.teamsOn === false ? '' : '<label class="f">Changer d\'équipe<select data-pf="team">' + (st.teams || []).map(t => '<option value="' + esc(t.id) + '"' + (t.id === PL.team ? ' selected' : '') + '>' + esc(t.name) + '</option>').join('') + '</select></label>') + score;
  }
  if (st.screen === 'watch') return '<h1 style="font-size:28px">Regarde le grand écran&#160;!</h1><p class="mut" style="margin:0">Pour cette manche, on répond aux buzzers.</p>' + score;
@@ -3110,33 +3170,33 @@ function plScreenHTML() {
   const marks = plMarks(), stage = st.bingo ? st.bingo.stage : 'ligne';
   return '<div class="btns" style="justify-content:space-between"><h1 style="font-size:24px">Bingo musical</h1><span class="mut small">' + (st.bingo ? st.bingo.n + ' morceau' + (st.bingo.n > 1 ? 'x' : '') + ' joué' + (st.bingo.n > 1 ? 's' : '') : '') + '</span></div>' +
    '<span class="mut small">Touche une case quand la chanson passe. On cherche : <b style="color:var(--bingo)">' + (stage === 'ligne' ? 'une ligne (3 cases côte à côte)' : stage === 'deux' ? 'deux lignes complètes' : stage === 'carton' ? 'le carton plein (' + card.length + ' cases)' : 'bingo terminé') + '</b></span>' +
-   '<div class="pl-grid' + (card.length > 12 ? ' g16' : '') + '">' + card.map(c => '<button type="button" class="pl-cell' + (marks.has(c.id) ? ' on' : '') + '" data-pact="mark" data-id="' + esc(c.id) + '" aria-pressed="' + marks.has(c.id) + '"><span>' + esc(c.title) + '</span><small>' + esc(c.artist) + '</small></button>').join('') + '</div>' +
+   '<div class="pl-grid' + (card.length > 12 ? ' g16' : '') + '" lang="fr">' + card.map(c => '<button type="button" class="pl-cell' + (marks.has(c.id) ? ' on' : '') + (longestWord(c.title) > 14 || c.title.length > 34 ? ' xl' : longestWord(c.title) > 10 || c.title.length > 22 ? ' lg' : '') + '" data-pact="mark" data-id="' + esc(c.id) + '" aria-pressed="' + marks.has(c.id) + '"><span>' + esc(c.title) + '</span><small>' + esc(c.artist) + '</small></button>').join('') + '</div>' +
    (y.claim ? '<div class="pl-res ' + (y.claim.ok ? 'ok' : 'ko') + '">' + esc(y.claim.text) + '</div>' : '') +
    '<button type="button" class="btn big" style="background:var(--bingo)" data-pact="bingo"' + (y.claim && y.claim.ok ? ' disabled' : '') + '>BINGO&#160;!' + (card.length ? ' (carton plein)' : '') + '</button>' + score;
  }
  if (st.screen === 'scores' && st.final) {
   const rk = st.ranking || [], me = st.teamsOn === false ? PL.pid : PL.team, pod = [rk[1], rk[0], rk[2]], hh = [90, 130, 64], nn = [2, 1, 3];
   return '<span class="mut small" style="text-align:center">' + (st.event ? esc(st.title) + ' · ' : '') + 'Classement final</span><h1 style="font-size:28px;text-align:center">' + (rk[0] ? (rk[0].id === me ? (st.teamsOn === false ? 'Tu as gagné&#160;!' : 'Ton équipe a gagné&#160;!') : 'Bravo ' + esc(rk[0].name) + '&#160;!') : 'Fin de la partie') + '</h1>' +
-   '<div class="pl-podium">' + pod.map((t, i) => t ? '<div class="pp"><span class="nm">' + esc(t.name) + '</span><span class="sc">' + fmtPts(t.score) + '</span><div class="blk" style="height:' + hh[i] + 'px;background:' + esc(t.color) + (t.id === me ? ';box-shadow:0 0 0 3px #fff' : '') + '">' + nn[i] + '</div></div>' : '<div class="pp"></div>').join('') + '</div>' +
+   '<div class="pl-podium">' + pod.map((t, i) => t ? '<div class="pp"><span class="nm">' + en(t) + '</span><span class="sc">' + fmtPts(t.score) + '</span><div class="blk" style="height:' + hh[i] + 'px;background:' + esc(t.color) + (t.id === me ? ';box-shadow:0 0 0 3px #fff' : '') + '">' + nn[i] + '</div></div>' : '<div class="pp"></div>').join('') + '</div>' +
    '<div style="display:flex;align-items:flex-end;gap:12px;justify-content:center"><span class="pl-rank">' + (y.rank || '–') + (y.rank === 1 ? 'ᵉʳ' : 'ᵉ') + '</span><span class="mut" style="padding-bottom:8px">sur ' + (y.of || 0) + ' · ' + fmtPts(y.pts != null ? y.pts : y.score) + ' pts</span></div>' +
-   '<div class="list" style="gap:6px">' + rk.slice(3, 8).map((t, i) => '<div class="item" style="padding:8px 12px;' + (t.id === me ? 'border-color:' + esc(t.color) : '') + '"><span class="num" style="background:' + esc(t.color) + ';width:28px;height:28px">' + (i + 4) + '</span><b style="flex:1">' + esc(t.name) + '</b><span class="score" style="font-size:17px">' + fmtPts(t.score) + '</span></div>').join('') + '</div>';
+   '<div class="list" style="gap:6px">' + rk.slice(3, 8).map((t, i) => '<div class="item" style="padding:8px 12px;' + (t.id === me ? 'border-color:' + esc(t.color) : '') + '"><span class="num" style="background:' + esc(t.color) + ';width:28px;height:28px">' + (i + 4) + '</span><b style="flex:1">' + en(t) + '</b><span class="score" style="font-size:17px">' + fmtPts(t.score) + '</span></div>').join('') + '</div>';
  }
  if (st.screen === 'scores' && st.event) {
   const me = st.teamsOn === false ? PL.pid : PL.team, sup = n => n === 1 ? 'ᵉʳ' : 'ᵉ';
   return '<span class="mut small">' + esc(st.title) + '</span><h1 style="font-size:28px">Session ' + (st.round ? st.round.idx + 1 : '') + ' terminée</h1>' +
    '<div class="card" style="padding:14px;gap:4px"><span class="mut small">Cette session</span><b style="font-size:26px">' + (y.rank || '–') + sup(y.rank) + ' <span class="mut" style="font-size:16px">sur ' + (y.of || 0) + ' · ' + fmtPts(y.pts) + ' pts</span></b></div>' +
    '<div class="card" style="padding:14px;gap:4px"><span class="mut small">Classement général</span><b style="font-size:26px">' + (y.grank || '–') + sup(y.grank) + ' <span class="mut" style="font-size:16px">sur ' + (y.of || 0) + ' · ' + fmtPts(y.gscore) + ' pts</span></b></div>' +
-   '<div class="list" style="gap:6px">' + (st.general || []).map((t, i) => '<div class="item" style="padding:8px 12px;' + (t.id === me ? 'border-color:' + esc(t.color) : '') + '"><span class="num" style="background:' + esc(t.color) + ';width:28px;height:28px">' + (i + 1) + '</span><b style="flex:1">' + esc(t.name) + '</b><span class="score" style="font-size:17px">' + fmtPts(t.score) + '</span></div>').join('') + '</div>' +
+   '<div class="list" style="gap:6px">' + (st.general || []).map((t, i) => '<div class="item" style="padding:8px 12px;' + (t.id === me ? 'border-color:' + esc(t.color) : '') + '"><span class="num" style="background:' + esc(t.color) + ';width:28px;height:28px">' + (i + 1) + '</span><b style="flex:1">' + en(t) + '</b><span class="score" style="font-size:17px">' + fmtPts(t.score) + '</span></div>').join('') + '</div>' +
    '<div class="help small">La prochaine session va commencer, reste connecté&#160;!</div>';
  }
  if (st.screen === 'board' || (st.screen === 'scores' && st.teamsOn === false)) {
   const me = st.teamsOn === false ? PL.pid : PL.team;
   return '<span class="mut small">' + (st.final ? 'Partie terminée' : 'Classement après ' + (st.kind === 'quiz' ? 'la question ' : st.kind === 'mosaic' ? 'l\'image ' : 'l\'extrait ') + st.n + ' / ' + st.of) + '</span>' + (st.final && st.ranking && st.ranking[0] ? '<h1 style="font-size:28px">' + (st.ranking[0].id === me ? 'Tu as gagné&#160;!' : 'Bravo ' + esc(st.ranking[0].name) + '&#160;!') + '</h1>' : '') +
    '<div style="display:flex;align-items:flex-end;gap:12px"><span class="pl-rank">' + (y.rank || '–') + (y.rank === 1 ? 'ᵉʳ' : 'ᵉ') + '</span><span class="mut" style="padding-bottom:8px">sur ' + (y.of || 0) + (st.teamsOn === false ? '' : ' équipes') + '</span></div>' +
-   '<div class="list" style="gap:6px">' + (st.ranking || []).slice(0, 5).map((t, i) => '<div class="item" style="padding:10px 12px;' + (t.id === me ? 'border-color:' + esc(t.color) : '') + '"><span class="num" style="background:' + esc(t.color) + ';width:30px;height:30px">' + (i + 1) + '</span><b style="flex:1">' + esc(t.name) + '</b>' + (t.delta > 0 && !st.final ? '<span class="small" style="color:var(--ok)">+' + fmtPts(t.delta) + '</span>' : '') + '<span class="score" style="font-size:18px">' + fmtPts(t.score) + '</span></div>').join('') + '</div>' + score;
+   '<div class="list" style="gap:6px">' + (st.ranking || []).slice(0, 5).map((t, i) => '<div class="item" style="padding:10px 12px;' + (t.id === me ? 'border-color:' + esc(t.color) : '') + '"><span class="num" style="background:' + esc(t.color) + ';width:30px;height:30px">' + (i + 1) + '</span><b style="flex:1">' + en(t) + '</b>' + (t.delta > 0 && !st.final ? '<span class="small" style="color:var(--ok)">+' + fmtPts(t.delta) + '</span>' : '') + '<span class="score" style="font-size:18px">' + fmtPts(t.score) + '</span></div>').join('') + '</div>' + score;
  }
  if (st.screen === 'scores') {
-  return '<h1 style="font-size:28px">' + (st.final ? 'Classement final' : 'Classement') + '</h1><div class="list">' + (st.ranking || []).map((t, i) => '<div class="item" style="' + (t.id === PL.team ? 'border-color:' + esc(t.color) : '') + '"><span class="num" style="background:' + esc(t.color) + '">' + (i + 1) + '</span><b style="flex:1">' + esc(t.name) + '</b><span class="score">' + fmtPts(t.score) + '</span></div>').join('') + '</div>' + score;
+  return '<h1 style="font-size:28px">' + (st.final ? 'Classement final' : 'Classement') + '</h1><div class="list">' + (st.ranking || []).map((t, i) => '<div class="item" style="' + (t.id === PL.team ? 'border-color:' + esc(t.color) : '') + '"><span class="num" style="background:' + esc(t.color) + '">' + (i + 1) + '</span><b style="flex:1">' + en(t) + '</b><span class="score">' + fmtPts(t.score) + '</span></div>').join('') + '</div>' + score;
  }
  return '<p class="mut">En attente…</p>' + score;
 }
@@ -3155,6 +3215,7 @@ document.addEventListener('click', e => {
  }
  if (a === 'answer' && PL.net) { PL.net.send({ type: 'answer', choice: parseInt(el.dataset.i, 10) }); if (PL.you) PL.you.answer = parseInt(el.dataset.i, 10); renderPlayer(); }
  if (a === 'guess' && PL.net) { sendGuess(); }
+ if (a === 'emoji' && PL.net) { PL.net.send({ type: 'emoji' }); }
  if (a === 'buzz' && PL.net) { PL.net.send({ type: 'buzz' }); try { if (navigator.vibrate) navigator.vibrate(80); } catch (x) {} }
  if (a === 'mark') { const m = plMarks(); const id = el.dataset.id; if (m.has(id)) m.delete(id); else m.add(id); plSaveMarks(m); renderPlayer(); }
  if (a === 'bingo' && PL.net) { PL.net.send({ type: 'bingo', marks: Array.from(plMarks()) }); }
