@@ -218,6 +218,8 @@ input[type=checkbox],input[type=radio]{width:20px;height:20px;accent-color:var(-
 .s-row .sc{width:170px;text-align:right;font-family:'Bricolage Grotesque',sans-serif;font-size:38px}
 .s-ansv{display:flex;flex-direction:column;gap:14px}
 .s-ansv .s-ans{height:92px;font-size:30px}
+.pl-podium{display:flex;align-items:flex-end;justify-content:center;gap:8px;padding-top:6px}.pl-podium .pp{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}.pl-podium .nm{font-weight:700;font-size:14px;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}.pl-podium .sc{font-size:12px;color:var(--mut)}.pl-podium .blk{width:100%;border-radius:12px 12px 4px 4px;display:flex;align-items:flex-start;justify-content:center;padding-top:8px;font-size:26px;font-weight:800;color:#14112B}
+.pl-pos{font-size:24px}.pl-pos small{font-size:14px;color:var(--mut);font-weight:600}
 .s-ansv.six{gap:10px}.s-ansv.six .s-ans{height:66px;font-size:24px;border-radius:18px}.s-ansv.six .s-ans b{width:44px;height:44px;font-size:20px;border-radius:12px}
 .s-found{display:flex;flex-wrap:wrap;gap:10px}
 .pl-bar{height:10px;border-radius:999px;background:var(--line);overflow:hidden}
@@ -1561,7 +1563,8 @@ function sanitizeSetup(v) {
   bingoSongs: Array.isArray(v.bingoSongs) ? v.bingoSongs.filter(x => x && x.title).map(x => ({ id: String(x.id || 'b' + uid()), title: String(x.title).slice(0, 120), artist: String(x.artist || '').slice(0, 80) })) : [],
   teams: Array.isArray(v.teams) && v.teams.length ? v.teams.map(t => ({ id: String(t.id || uid()), name: String(t.name || 'Équipe'), color: /^#[0-9a-f]{6}$/i.test(t.color) ? t.color : '#FFD23F', key: String(t.key || ''), score: Number(t.score) || 0 })) : d.teams,
   rounds: Array.isArray(v.rounds) ? v.rounds.filter(r => r && FAM[r.type]).map(r => Object.assign({ id: uid() }, r.type === 'bingo' ? { count: 30, ptsLine: 200, ptsFull: 500 } : {}, r)) : d.rounds,
-  settings: Object.assign({}, d.settings, v.settings || {})
+  settings: Object.assign({}, d.settings, v.settings || {}),
+  event: v.event && typeof v.event === 'object' && Array.isArray(v.event.rounds) ? { name: String(v.event.name || ''), rounds: v.event.rounds.filter(r => r && FAM[r.type]), answerMode: v.event.answerMode === 'buzzers' ? 'buzzers' : 'qr', teams: !!v.event.teams } : null
  };
 }
 function sanitizeTheme(t) {
@@ -1766,6 +1769,7 @@ const RL = () => (SESSION ? SESSION.rounds : SETUP.rounds);
 const modeQR = () => (SESSION ? SESSION.answerMode : SETUP.mode) === 'qr';
 const useTeams = () => (SESSION ? SESSION.teams : true);
 const isQuick = () => !!(SESSION && SESSION.kind === 'quick');
+const isEvent = () => !!(SESSION && SESSION.kind === 'event');
 let L = { phase: 'lobby', ri: -1, items: [], ii: -1, t: 0, total: 0, paused: false, revealed: 0, order: [], acc: 0, locked: [], buzz: null, shown: false, queue: [], answers: {}, awarded: false, buzzBy: null, cards: {}, bingo: null, stamp: 0 };
 const audio = new Audio();
 const curRound = () => RL()[L.ri];
@@ -1813,6 +1817,7 @@ function startRound(i) {
  stopAudio();
  L.ri = i; L.items = buildItems(RL()[i]); if (RL()[i].type === 'quiz') markSeen(L.items); L.ii = -1; L.phase = 'intro'; L.buzz = null; L.locked = []; L.shown = false; L.answers = {}; L.buzzBy = null;
  L.cards = {}; L.bingo = null; L.stamp = Date.now();
+ Object.values(PLAYERS).forEach(p => { p.base = p.score; }); SETUP.teams.forEach(t => { t.base = t.score; });
  Object.values(PLAYERS).forEach(p => { p.lastResult = null; p.claimMsg = null; });
  if (RL()[i].type === 'bingo') { L.bingo = { stage: 'ligne', drawn: [], cur: null, showTitle: false, winners: [], flash: null }; Object.keys(PLAYERS).forEach(ensureCard); }
  sendYouAll();
@@ -1836,7 +1841,7 @@ function nextStep() {
  if (L.ii < L.items.length - 1) startItem(L.ii + 1);
  else finishRound();
 }
-function afterScores() { if (L.ri < RL().length - 1) startRound(L.ri + 1); else { L.phase = 'end'; update(); } }
+function afterScores() { if (L.ri < RL().length - 1) startRound(L.ri + 1); else { L.phase = 'end'; update(); sendYouAll(); } }
 function reveal() {
  L.shown = true; L.buzz = null; L.queue = []; L.buzzBy = null;
  awardQuiz();
@@ -1868,10 +1873,16 @@ function endAnswers() {
  if (r && r.type === 'mosaic') L.revealed = L.total;
  awardQuiz(); update();
 }
-function showBoard() { awardQuiz(); L.phase = 'board'; L.buzz = null; update(); }
-function finishRound() { stopAudio(); L.phase = isQuick() ? 'end' : 'scores'; update(); }
+function showBoard() { awardQuiz(); L.phase = 'board'; L.buzz = null; update(); sendYouAll(); }
+function finishRound() { stopAudio(); if (isEvent()) { const r = curRound(); SESSION.results[L.ri] = { title: FAM[r.type].name + ' · ' + roundTitle(r), top: sessRanking().slice(0, 3).map(x => x.name) }; } L.phase = isQuick() ? 'end' : 'scores'; update(); sendYouAll(); }
 function playerColor(p) { const cols = ['#FFD23F', '#FF6B9A', '#44E0F2', '#B79CFF', '#7CF29A', '#FF9F45']; let h = 0; for (const ch of String(p.pid)) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return cols[h % cols.length]; }
-function ranking() {
+function sessOn() { return isEvent() && L.ri >= 0 && !['lobby', 'end'].includes(L.phase); }
+function sessRanking() {
+ if (useTeams()) return SETUP.teams.map(t => ({ id: t.id, name: t.name, color: t.color, score: t.score - (t.base || 0), delta: t.score - (t.prev || 0) })).sort((a, b) => b.score - a.score);
+ return Object.values(PLAYERS).filter(p => p.online || p.score - (p.base || 0) > 0).map(p => ({ id: p.pid, name: p.name, color: playerColor(p), score: p.score - (p.base || 0), delta: p.score - (p.prev || 0) })).sort((a, b) => b.score - a.score);
+}
+function ranking() { return sessOn() ? sessRanking() : rankingTotal(); }
+function rankingTotal() {
  if (useTeams()) return SETUP.teams.map(t => ({ id: t.id, name: t.name, color: t.color, score: t.score, delta: t.score - (t.prev || 0) })).sort((a, b) => b.score - a.score);
  return Object.values(PLAYERS).filter(p => p.online || p.score > 0).map(p => ({ id: p.pid, name: p.name, color: playerColor(p), score: p.score, delta: p.score - (p.prev || 0) })).sort((a, b) => b.score - a.score);
 }
@@ -1963,7 +1974,7 @@ function tvState() {
   round: r ? { type: r.type, title: roundTitle(r), idx: L.ri, count: RL().length } : null,
   ii: L.ii, n: L.items.length, t: Math.ceil(L.t), total: L.total, shown: L.shown, paused: L.paused,
   buzz: L.buzz && team(L.buzz) ? { name: team(L.buzz).name, color: team(L.buzz).color } : null,
-  locked: L.locked.slice(), queue: L.queue.map(team).filter(Boolean).map(t => ({ name: t.name, color: t.color })), item: null, last: L.ri >= RL().length - 1, title: sessionTitle(), teamsOn: useTeams(), quick: isQuick(), ranking: ranking().slice(0, 10), frac: fracNow(),
+  locked: L.locked.slice(), queue: L.queue.map(team).filter(Boolean).map(t => ({ name: t.name, color: t.color })), item: null, last: L.ri >= RL().length - 1, title: sessionTitle(), teamsOn: useTeams(), quick: isQuick(), event: isEvent(), ranking: ranking().slice(0, 10), general: isEvent() && L.phase === 'scores' ? rankingTotal().slice(0, 8) : null, results: isEvent() ? SESSION.results.filter(Boolean) : null, frac: fracNow(),
   qr: { mode: modeQR() ? 'qr' : 'buzzers', join: joinUrl(), code: hostNet ? hostNet.code : '', local: !!(hostNet && hostNet.kind === 'local'), players: onlinePlayers().length, names: onlinePlayers().slice(0, 24).map(p => p.name), show: SESSION || UI.tab === 'live' ? (modeQR() || RL().some(x => x.type === 'bingo')) : true, welcome: !SESSION && UI.tab !== 'live' },
   buzzBy: L.buzzBy && PLAYERS[L.buzzBy] ? PLAYERS[L.buzzBy].name : ''
  };
@@ -2028,7 +2039,11 @@ function stageHTML(st, imgOf) {
    const podium = [sorted[1], sorted[0], sorted[2]];
    const heights = [230, 320, 170];
    const ranks = [2, 1, 3];
-   return '<div class="s-center" style="gap:40px"><div class="s-kicker">Classement final</div><div class="s-title" style="font-size:80px">' + (sorted[0] ? (st.teamsOn === false ? 'Bravo ' : 'Bravo à l\'équipe ') + esc(sorted[0].name) + ' !' : 'Fin de la partie') + '</div><div class="s-podium">' + podium.map((t, i) => t ? '<div class="s-pod"><div class="nm">' + esc(t.name) + '</div><div class="blk" style="height:' + heights[i] + 'px;background:' + esc(t.color) + '"><b>' + ranks[i] + '</b><span class="sc">' + fmtPts(t.score) + ' pts</span></div></div>' : '<div class="s-pod"></div>').join('') + '</div></div>';
+   return '<div class="s-center" style="gap:40px"><div class="s-kicker">Classement final</div><div class="s-title" style="font-size:80px">' + (sorted[0] ? (st.teamsOn === false ? 'Bravo ' : 'Bravo à l\'équipe ') + esc(sorted[0].name) + ' !' : 'Fin de la partie') + '</div><div class="s-podium">' + podium.map((t, i) => t ? '<div class="s-pod"><div class="nm">' + esc(t.name) + '</div><div class="blk" style="height:' + heights[i] + 'px;background:' + esc(t.color) + '"><b>' + ranks[i] + '</b><span class="sc">' + fmtPts(t.score) + ' pts</span></div></div>' : '<div class="s-pod"></div>').join('') + '</div>' + (st.results && st.results.length ? '<div class="s-teams" style="max-width:1600px">' + st.results.map((x, i) => '<div class="s-team" style="font-size:22px;padding:10px 18px">Session ' + (i + 1) + ' · ' + esc(x.title.split(' · ')[0]) + ' : <b>' + esc(x.top[0] || '—') + '</b></div>').join('') + '</div>' : '') + '</div>';
+  }
+  if (st.event && st.general) {
+   const col = (title, list) => { const mx = Math.max(1, ...list.map(t => t.score)); return '<div style="flex:1;display:flex;flex-direction:column;gap:18px"><div class="s-kicker" style="text-align:left">' + title + '</div><div class="s-bars" style="width:100%">' + list.slice(0, 6).map((t, i) => '<div class="s-bar" style="grid-template-columns:260px 1fr 130px"><span class="n"><span class="s-dot" style="background:' + esc(t.color) + '"></span>' + (i + 1) + '. ' + esc(t.name) + '</span><span class="t"><i style="width:' + Math.max(2, Math.round(Math.max(0, t.score) / mx * 100)) + '%;background:' + esc(t.color) + '"></i></span><span class="v">' + fmtPts(t.score) + '</span></div>').join('') + '</div></div>'; };
+   return '<div class="s-center" style="gap:30px"><div class="s-title" style="font-size:64px">Fin de la session ' + (st.round.idx + 1) + ' / ' + st.round.count + '</div><div style="display:flex;gap:70px;width:1500px">' + col('Session · ' + esc(st.round.title), sorted) + col('Classement général', st.general) + '</div></div>';
   }
   const max = Math.max(1, ...sorted.map(t => t.score)); sorted.splice(8);
   return '<div class="s-center" style="gap:36px"><div class="s-kicker">' + (st.round ? 'Après la manche ' + (st.round.idx + 1) + ' / ' + st.round.count : 'Classement') + '</div><div class="s-title" style="font-size:80px">Classement</div><div class="s-bars">' + sorted.map((t, i) => '<div class="s-bar"><span class="n"><span class="s-dot" style="background:' + esc(t.color) + '"></span>' + (i + 1) + '. ' + esc(t.name) + '</span><span class="t"><i style="width:' + Math.max(2, Math.round(Math.max(0, t.score) / max * 100)) + '%;background:' + esc(t.color) + '"></i></span><span class="v">' + fmtPts(t.score) + '</span></div>').join('') + '</div></div>';
@@ -2202,7 +2217,7 @@ function renderApp() {
  const [sc, stx] = statusInfo();
  const tab = (id, label, extra) => '<button type="button" class="tab' + (UI.tab === id || (id === 'home' && (UI.tab === 'pick' || UI.tab === 'qprep')) ? ' on' : '') + (extra || '') + '" data-act="tab" data-id="' + id + '">' + label + '</button>';
  $('#app').innerHTML =
-  '<header class="top"><button type="button" class="logo" data-act="tab" data-id="home" style="background:none;border:0;color:inherit;cursor:pointer;padding:0">LUDO<span>LIVE</span></button><nav class="tabs" aria-label="Sections">' + tab('home', 'Accueil') + tab('prep', 'Soirée complète') + tab('questions', 'Bibliothèque') + tab('salle', 'Salle & buzzers') + (L.phase !== 'lobby' || UI.tab === 'live' ? tab('live', 'En direct', ' tab-live') : '') + '</nav>' +
+  '<header class="top"><button type="button" class="logo" data-act="tab" data-id="home" style="background:none;border:0;color:inherit;cursor:pointer;padding:0">LUDO<span>LIVE</span></button><nav class="tabs" aria-label="Sections">' + tab('home', 'Accueil') + tab('event', 'Programmer une soirée') + tab('questions', 'Bibliothèque') + tab('salle', 'Salle & buzzers') + (L.phase !== 'lobby' || UI.tab === 'live' ? tab('live', 'En direct', ' tab-live') : '') + '</nav>' +
   '<div class="btns"><button type="button" class="btn" id="dualbtn" data-act="open-proj">' + ICON.screens + ' Double écran</button><span id="dbstatus" class="status ' + sc + '">' + stx + '</span><span id="projstatus" class="status"></span></div></header>' +
   '<main id="view"></main>' +
   (UI.dualHelp ? dualHelpHTML() : '') +
@@ -2215,6 +2230,7 @@ function renderView() {
  else if (UI.tab === 'pick') v.innerHTML = pickView();
  else if (UI.tab === 'qprep') v.innerHTML = qprepView();
  else if (UI.tab === 'prep') v.innerHTML = prepView();
+ else if (UI.tab === 'event') v.innerHTML = eventView();
  else if (UI.tab === 'questions') v.innerHTML = questionsView();
  else if (UI.tab === 'salle') v.innerHTML = salleView();
  else v.innerHTML = liveView();
@@ -2334,11 +2350,12 @@ function salleView() {
 function controlsHTML() {
  const r = curRound(), it = curItem();
  const pts = itemPoints();
- if (L.phase === 'lobby') return RL().length ? '<div class="btns"><button type="button" class="btn big" data-act="round-start" data-i="0">' + ICON.play + ' Lancer la manche 1 · ' + FAM[RL()[0].type].name + '</button><span class="mut">La projection affiche l\'écran d\'accueil.</span></div>' : '<span class="mut">Ajoute des manches dans « Préparer une partie ».</span>';
+ if (L.phase === 'lobby') return RL().length ? '<div class="btns"><button type="button" class="btn big" data-act="round-start" data-i="0">' + ICON.play + ' Lancer ' + (isEvent() ? 'la session' : 'la manche') + ' 1 · ' + FAM[RL()[0].type].name + '</button><span class="mut">La projection affiche l\'écran d\'accueil.</span></div>' : '<span class="mut">Ajoute des manches dans « Préparer une partie ».</span>';
  if (L.phase === 'intro' && r.type === 'bingo') { const nc = Object.keys(L.cards).length, np = onlinePlayers().length; return '<div class="btns"><button type="button" class="btn big" data-act="next" style="background:var(--bingo)"' + (L.items.length < 12 ? ' disabled' : '') + '>' + ICON.play + ' Jouer le 1er morceau</button><button type="button" class="btn ghost" data-act="skip-round">Passer cette manche</button></div><span class="mut">' + L.items.length + ' morceaux dans le tirage · ' + nc + ' carte' + (nc > 1 ? 's' : '') + ' distribuée' + (nc > 1 ? 's' : '') + ' · ' + np + ' téléphone' + (np > 1 ? 's' : '') + ' connecté' + (np > 1 ? 's' : '') + '</span>' + (L.items.length < 12 ? '<span class="warn">Il faut au moins 12 chansons (« Thèmes & questions » › Bingo).</span>' : '') + (!np ? '<span class="warn">Aucun téléphone connecté : les joueurs reçoivent leur carte dès qu\'ils rejoignent.</span>' : ''); }
  if (L.phase === 'bingo') { const b = L.bingo, cur = curItem(); return '<div class="btns" style="justify-content:space-between"><span class="timer">Morceau ' + (L.ii + 1) + ' / ' + L.items.length + '</span><span class="mut">On cherche : <b style="color:var(--bingo)">' + bingoGoal(b.stage) + '</b></span></div>' + (b.flash ? '<div class="buzzbar" style="background:' + esc((team(b.flash.team) || {}).color || '#F5F3FF') + '">BINGO ! ' + esc(b.flash.name) + ' · ' + bingoKind(b.flash.kind) + ' validé' + (b.flash.kind === 'deux' ? 'es' : 'e') + '</div>' : '') + '<div class="btns"><button type="button" class="btn big" style="background:var(--bingo)" data-act="bingo-next"' + (L.ii >= L.items.length - 1 || b.stage === 'fini' ? ' disabled' : '') + '>' + ICON.play + ' Morceau suivant</button><button type="button" class="btn ghost" data-act="bingo-title">' + (b.showTitle ? 'Masquer le titre' : 'Afficher le titre à l\'écran') + '</button>' + (songAudio(cur) ? '<button type="button" class="btn ghost" data-act="audio-toggle">' + (audio.paused ? ICON.play + ' Lecture' : ICON.pause + ' Pause musique') + '</button>' : '') + '<button type="button" class="btn ghost" data-act="bingo-end">Terminer le bingo · classement</button></div><span class="mut small">' + (songAudio(cur) ? 'Le morceau est joué par l\'appli.' : 'Lance ce morceau depuis ta source musicale (Spotify, YouTube, CD…).') + ' Les bingos annoncés sur les téléphones sont vérifiés automatiquement.</span>'; }
  if (L.phase === 'intro') return '<div class="btns"><button type="button" class="btn big" data-act="next">' + ICON.play + ' Commencer · ' + L.items.length + ' ' + (r.type === 'quiz' ? 'questions' : r.type === 'mosaic' ? 'images' : 'extraits') + '</button><button type="button" class="btn ghost" data-act="skip-round">Passer cette manche</button>' + (!L.items.length ? '<span class="warn">Aucun contenu disponible pour cette manche.</span>' : '') + '</div>';
- if (L.phase === 'scores') return '<div class="btns"><button type="button" class="btn big" data-act="after-scores">' + (L.ri < RL().length - 1 ? ICON.play + ' Manche suivante · ' + FAM[RL()[L.ri + 1].type].name : 'Afficher le podium final') + '</button></div>';
+ if (L.phase === 'scores') return '<div class="btns"><button type="button" class="btn big" data-act="after-scores">' + (L.ri < RL().length - 1 ? ICON.play + (isEvent() ? ' Session suivante (' + (L.ri + 2) + ' / ' + RL().length + ') · ' : ' Manche suivante · ') + FAM[RL()[L.ri + 1].type].name : 'Afficher le podium final') + '</button></div>';
+ if (L.phase === 'end' && isEvent()) return '<div class="btns"><button type="button" class="btn big" data-act="ev-again">Rejouer la même soirée</button><button type="button" class="btn ghost big" data-act="ev-quit">Terminer et revenir</button></div>';
  if (L.phase === 'end') return isQuick() ? '<div class="btns"><button type="button" class="btn big" data-act="qagain">Rejouer avec les mêmes réglages</button><button type="button" class="btn ghost big" data-act="qleave">Retour à l\'accueil</button></div>' : '<div class="btns"><button type="button" class="btn big" data-act="reset-game">Nouvelle partie (scores à zéro)</button></div>';
  if (L.phase === 'board') { const lastQ = L.ii >= L.items.length - 1; return '<div class="btns" style="justify-content:space-between"><span class="timer" style="font-size:26px">Classement</span><span class="mut">' + (L.ii + 1) + ' / ' + L.items.length + '</span></div><div class="btns"><button type="button" class="btn big" data-act="next">' + ICON.play + ' ' + (lastQ ? (isQuick() ? 'Résultats finaux' : 'Fin de la manche') : (r.type === 'quiz' ? 'Question suivante' : r.type === 'mosaic' ? 'Image suivante' : 'Extrait suivant')) + '</button></div>'; }
  const last = L.ii >= L.items.length - 1;
@@ -2375,12 +2392,12 @@ function hostInfoHTML() {
 }
 function liveView() {
  const sorted = SETUP.teams.slice().sort((a, b) => b.score - a.score);
- return '<div class="live"><section class="live-main"><div class="btns" style="justify-content:space-between"><div><span class="kicker">En direct · ' + esc(sessionTitle()) + '</span><h1 style="font-size:28px">' + (L.phase === 'lobby' ? 'Accueil' : L.phase === 'end' ? 'Résultats finaux' : L.phase === 'scores' || L.phase === 'board' ? 'Classement' : isQuick() ? FAM[curRound().type].name : 'Manche ' + (L.ri + 1) + ' · ' + FAM[curRound().type].name) + '</h1></div>' +
-  '<div class="btns">' + (isQuick() ? '<button type="button" class="btn ghost" data-act="qleave">Quitter la partie</button>' : '<button type="button" class="btn ghost" data-act="go-lobby">Écran d\'accueil</button>') + '<button type="button" class="btn ghost" data-act="scores-now">Afficher le classement</button><button type="button" class="btn ghost" data-act="overlay-open">Projeter ici</button></div></div>' +
+ return '<div class="live"><section class="live-main"><div class="btns" style="justify-content:space-between"><div><span class="kicker">En direct · ' + esc(sessionTitle()) + '</span><h1 style="font-size:28px">' + (L.phase === 'lobby' ? 'Accueil' : L.phase === 'end' ? 'Résultats finaux' : L.phase === 'scores' || L.phase === 'board' ? 'Classement' : isQuick() ? FAM[curRound().type].name : (isEvent() ? 'Session ' : 'Manche ') + (L.ri + 1) + ' / ' + RL().length + ' · ' + FAM[curRound().type].name) + '</h1></div>' +
+  '<div class="btns">' + (isEvent() ? '<button type="button" class="btn ghost" data-act="ev-quit">Quitter la soirée</button>' : isQuick() ? '<button type="button" class="btn ghost" data-act="qleave">Quitter la partie</button>' : '<button type="button" class="btn ghost" data-act="go-lobby">Écran d\'accueil</button>') + '<button type="button" class="btn ghost" data-act="scores-now">Afficher le classement</button><button type="button" class="btn ghost" data-act="overlay-open">Projeter ici</button></div></div>' +
   '<div class="preview" data-stage aria-label="Aperçu de la projection"></div><div class="card">' + controlsHTML() + '</div><div class="card">' + hostInfoHTML() + '</div></section>' +
   '<aside class="live-side">' + (useTeams() ? '' : liveRankHTML()) + (!useTeams() ? '' : '<div class="card"><h3>Scores</h3><div class="list">' + sorted.map(t => '<div class="item' + (L.buzz === t.id ? ' flash' : '') + '" style="padding:10px 12px"><span class="dot" style="background:' + esc(t.color) + '"></span><span style="font-weight:600;flex:1;min-width:90px">' + esc(t.name) + '</span><span class="score">' + fmtPts(t.score) + '</span><div class="btns" style="gap:6px;width:100%"><button type="button" class="btn ghost" style="min-height:36px;padding:0 10px" data-act="score" data-id="' + t.id + '" data-d="-50">−50</button><button type="button" class="btn ghost" style="min-height:36px;padding:0 10px" data-act="score" data-id="' + t.id + '" data-d="50">+50</button><button type="button" class="btn ghost" style="min-height:36px;padding:0 10px" data-act="score" data-id="' + t.id + '" data-d="100">+100</button><button type="button" class="btn" style="min-height:36px;padding:0 12px;margin-left:auto;background:' + esc(t.color) + '" data-act="manual-buzz" data-id="' + t.id + '"' + (L.phase !== 'play' || L.locked.includes(t.id) ? ' disabled' : '') + '>Buzz <span class="small">(' + esc(keyLabel(t.key)) + ')</span></button></div></div>').join('') + '</div></div>') +
   phonesLiveHTML() +
-  (isQuick() ? '' : '<div class="card"><h3>Déroulé</h3><div class="list" style="gap:8px">' + SETUP.rounds.map((r, i) => '<div class="item" style="padding:10px 12px;' + (i === L.ri ? 'border-color:' + FAM[r.type].color : '') + '"><span class="num" style="background:' + FAM[r.type].color + ';width:32px;height:32px">' + (i + 1) + '</span><span style="flex:1;min-width:120px"><b>' + FAM[r.type].name + '</b><br><span class="mut small">' + esc(roundTitle(r)) + '</span></span><button type="button" class="btn ghost" style="min-height:36px" data-act="round-start" data-i="' + i + '">' + (i === L.ri ? 'Relancer' : 'Lancer') + '</button></div>').join('') + '</div></div>') + '</aside></div>';
+  (isQuick() ? '' : '<div class="card"><h3>Déroulé</h3><div class="list" style="gap:8px">' + RL().map((r, i) => '<div class="item" style="padding:10px 12px;' + (i === L.ri ? 'border-color:' + FAM[r.type].color : '') + '"><span class="num" style="background:' + FAM[r.type].color + ';width:32px;height:32px">' + (i + 1) + '</span><span style="flex:1;min-width:120px"><b>' + FAM[r.type].name + '</b><br><span class="mut small">' + esc(roundTitle(r)) + '</span></span><button type="button" class="btn ghost" style="min-height:36px" data-act="round-start" data-i="' + i + '">' + (i === L.ri ? 'Relancer' : 'Lancer') + '</button></div>').join('') + '</div></div>') + '</aside></div>';
 }
 function liveRankHTML() {
  const rk = ranking();
@@ -2451,6 +2468,13 @@ const ACT = {
  'become-player': () => becomePlayer(),
  'copy-join': async () => { const u = joinUrl(); if (!u) return; try { await navigator.clipboard.writeText(u); toast('Lien copié.'); } catch (e) { toast(u); } },
  'seen-reset': () => { SEEN = new Set(); saveSeen(); renderView(); toast('Historique effacé : toutes les questions peuvent ressortir.'); },
+ 'ev-count': d => { const ev = evDraft(), k = clampInt(d.id, 1, 8); while (ev.rounds.length < k) ev.rounds.push(makeRound(ev.rounds.length % 2 ? 'blind' : 'quiz', ev.rounds.length % 2 ? 'list' : (QUIZ[0] || {}).id)); ev.rounds.length = k; saveSetup(); renderView(); },
+ 'ev-type': d => { const ev = evDraft(), i = clampInt(d.i, 0, 7); if (!ev.rounds[i] || ev.rounds[i].type === d.id) return; ev.rounds[i] = makeRound(d.id, d.id === 'quiz' ? (QUIZ[0] || {}).id : d.id === 'blind' ? (PLAYLIST.length ? 'audio' : 'list') : d.id === 'mosaic' ? 'Tous' : null); saveSetup(); renderView(); },
+ 'ev-mode': d => { const ev = evDraft(); ev.answerMode = d.id === 'buzzers' ? 'buzzers' : 'qr'; if (ev.answerMode === 'buzzers') ev.teams = true; saveSetup(); renderView(); },
+ 'ev-teams': d => { const ev = evDraft(); ev.teams = d.id === '1'; saveSetup(); renderView(); },
+ 'ev-start': () => { const ev = evDraft(); if (!ev.rounds.every(r => roundReadyFor(r).ok)) { toast('Une session n\'est pas prête.'); return; } SESSION = { kind: 'event', name: ev.name.trim() || 'Soirée', rounds: ev.rounds.map(r => Object.assign(clone(r), { id: 'e-' + uid() })), answerMode: ev.answerMode, teams: ev.answerMode === 'buzzers' ? true : ev.teams, results: [] }; resetScores(); resetLive(); UI.tab = 'live'; renderApp(); broadcast(); sendPState(); sendYouAll(); },
+ 'ev-again': () => { if (!isEvent()) return; SESSION.results = []; resetScores(); resetLive(); renderApp(); broadcast(); sendPState(); sendYouAll(); },
+ 'ev-quit': () => { resetLive(); SESSION = null; UI.tab = 'event'; renderApp(); broadcast(); sendPState(); sendYouAll(); },
  'merge-bank': () => { const m = mergeBank(); m.touched.forEach(th => saveTheme(th)); renderView(); toast(m.added ? m.added + ' question' + (m.added > 1 ? 's ajoutées' : ' ajoutée') + '.' : 'Toutes les questions de départ sont déjà là.'); },
  'disc-filter': d => { UI.discFilter = d.id; renderView(); },
  'disc-del': d => { DISC = DISC.filter(x => x.id !== d.id); removeDiscDb(d.id); renderView(); },
@@ -2490,6 +2514,12 @@ function setField(el, committed) {
  const v = el.type === 'checkbox' ? el.checked : el.value;
  const r = id ? round(id) : null;
  switch (f) {
+  case 'ev.name': evDraft().name = String(v).slice(0, 80); saveSetup(); break;
+  case 'ev.theme': case 'ev.count': case 'ev.time': case 'ev.source': case 'ev.duration': case 'ev.cat': case 'ev.answer': {
+   const rr = evDraft().rounds[clampInt(id, 0, 7)]; if (!rr) break; const k = f.slice(3);
+   if (k === 'theme') rr.themes = v === 'all' ? QUIZ.map(t => t.id) : [v];
+   else if (['count', 'time', 'duration'].includes(k)) rr[k] = clampInt(v, 1, 100); else rr[k] = v;
+   saveSetup(); if (committed) renderView(); break; }
   case 'gameName': SETUP.gameName = v; saveSetup(); broadcast(); break;
   case 'team.name': { const t = team(id); if (t) { t.name = v; saveSetup(); broadcast(); } break; }
   case 'team.color': { const t = team(id); if (t) { t.color = v; saveSetup(); broadcast(); } break; }
@@ -2753,7 +2783,7 @@ function pState() {
   teams: SETUP.teams.map(t => ({ id: t.id, name: t.name, color: t.color })),
   round: r ? { type: r.type, idx: L.ri, count: RL().length, title: roundTitle(r), id: r.id } : null, screen: 'watch' };
  if (L.phase === 'lobby' || L.phase === 'intro') st.screen = r && r.type === 'bingo' && L.phase === 'intro' ? 'bingo' : 'lobby';
- else if (L.phase === 'scores' || L.phase === 'end' || L.phase === 'board') { st.screen = L.phase === 'board' ? 'board' : 'scores'; st.ranking = ranking().slice(0, 10).map(x => ({ id: x.id, name: x.name, color: x.color, score: x.score, delta: x.delta })); st.final = L.phase === 'end'; st.n = L.ii + 1; st.of = L.items.length; st.kind = r ? r.type : ''; }
+ else if (L.phase === 'scores' || L.phase === 'end' || L.phase === 'board') { st.screen = L.phase === 'board' ? 'board' : 'scores'; st.ranking = ranking().slice(0, 10).map(x => ({ id: x.id, name: x.name, color: x.color, score: x.score, delta: x.delta })); st.event = isEvent(); if (isEvent()) st.general = rankingTotal().slice(0, 5).map(x => ({ id: x.id, name: x.name, color: x.color, score: x.score })); st.final = L.phase === 'end'; st.n = L.ii + 1; st.of = L.items.length; st.kind = r ? r.type : ''; }
  else if (r && r.type === 'bingo') st.screen = 'bingo';
  else if (isText()) { st.screen = 'guess'; st.guess = { id: it.id, q: promptFor(it.cat), open: L.phase === 'play' && !L.paused, answer: L.shown ? it.answer : '', n: L.ii + 1, of: L.items.length, frac: fracNow(), max: MAX_TRIES }; }
  else if (isMCQ()) { st.screen = 'quiz'; st.quiz = { id: it.id, q: r.type === 'quiz' ? it.q : r.type === 'blind' ? 'Quel est ce morceau ?' : promptFor(it.cat), a: it.a, open: L.phase === 'play' && !L.paused, c: L.shown ? it.c : -1, t: Math.ceil(L.t), total: L.total, frac: fracNow(), n: L.ii + 1, of: L.items.length, kind: r.type }; }
@@ -2764,7 +2794,8 @@ function pState() {
 function youState(pid) {
  const p = PLAYERS[pid]; const r = curRound();
  const rk = ranking(), ri = rk.findIndex(x => x.id === (useTeams() ? p.team : pid));
- const y = { type: 'you', rank: ri + 1, of: rk.length, teamsOn: useTeams(), pid, name: p.name, team: p.team, score: p.score, answer: L.answers && L.answers[pid] ? L.answers[pid].choice : null, guess: L.answers && L.answers[pid] && L.answers[pid].tries != null ? { tries: L.answers[pid].tries, ok: L.answers[pid].ok, pts: L.answers[pid].pts, last: L.answers[pid].last || '' } : null, result: p.lastResult || null, claim: p.claimMsg || null, card: null, cardKey: null };
+ const gk = rankingTotal(), gi = gk.findIndex(x => x.id === (useTeams() ? p.team : pid)), me = rk[ri];
+ const y = { type: 'you', rank: ri + 1, of: rk.length, pts: me && !useTeams() ? me.score : p.score - (sessOn() ? (p.base || 0) : 0), event: isEvent(), grank: gi + 1, gscore: gk[gi] ? gk[gi].score : 0, sess: isEvent() && L.ri >= 0 ? L.ri + 1 : 0, teamsOn: useTeams(), pid, name: p.name, team: p.team, score: p.score, answer: L.answers && L.answers[pid] ? L.answers[pid].choice : null, guess: L.answers && L.answers[pid] && L.answers[pid].tries != null ? { tries: L.answers[pid].tries, ok: L.answers[pid].ok, pts: L.answers[pid].pts, last: L.answers[pid].last || '' } : null, result: p.lastResult || null, claim: p.claimMsg || null, card: null, cardKey: null };
  if (r && r.type === 'bingo' && L.cards && L.cards[pid]) {
   const byId = {}; L.items.forEach(x => { byId[x.id] = x; });
   y.card = L.cards[pid].map(id => ({ id, title: (byId[id] || {}).title || '?', artist: (byId[id] || {}).artist || '' }));
@@ -2967,7 +2998,8 @@ function plJoinHTML() {
 }
 function plScreenHTML() {
  const st = PL.st || { screen: 'lobby' }, y = PL.you || {};
- const score = '<div class="pl-score"><span class="mut">Tes points</span><b>' + fmtPts(y.score || 0) + '</b></div>';
+ const sup = n => n === 1 ? 'ᵉʳ' : 'ᵉ';
+ const score = '<div class="pl-score"><div style="display:flex;flex-direction:column;gap:2px"><span class="mut small">' + (y.event && y.sess ? 'Session ' + y.sess + ' · tes points' : 'Tes points') + '</span><b>' + fmtPts(y.pts != null ? y.pts : (y.score || 0)) + '</b></div>' + (y.rank ? '<div style="text-align:right;display:flex;flex-direction:column;gap:2px"><span class="mut small">' + (y.teamsOn ? 'Ton équipe' : 'Ta place') + '</span><b class="pl-pos">' + y.rank + sup(y.rank) + ' <small>/ ' + y.of + '</small></b></div>' : '') + '</div>' + (y.event && y.sess && y.grank ? '<span class="mut small" style="text-align:center">Classement général : ' + y.grank + sup(y.grank) + ' · ' + fmtPts(y.gscore) + ' pts</span>' : '');
  if (st.screen === 'lobby') {
   return '<h1 style="font-size:30px">C\'est bon, ' + esc(y.name || PL.name) + '&#160;!</h1><p class="mut" style="margin:0">Tu es dans la partie. Regarde le grand écran : l\'animateur va lancer le jeu.</p>' + (st.title ? '<div class="help"><span class="mut small">Au programme</span><b>' + esc(st.title) + '</b></div>' : '') +
    (st.teamsOn === false ? '' : '<label class="f">Changer d\'équipe<select data-pf="team">' + (st.teams || []).map(t => '<option value="' + esc(t.id) + '"' + (t.id === PL.team ? ' selected' : '') + '>' + esc(t.name) + '</option>').join('') + '</select></label>') + score;
@@ -3012,6 +3044,21 @@ function plScreenHTML() {
    '<div class="pl-grid">' + card.map(c => '<button type="button" class="pl-cell' + (marks.has(c.id) ? ' on' : '') + '" data-pact="mark" data-id="' + esc(c.id) + '" aria-pressed="' + marks.has(c.id) + '"><span>' + esc(c.title) + '</span><small>' + esc(c.artist) + '</small></button>').join('') + '</div>' +
    (y.claim ? '<div class="pl-res ' + (y.claim.ok ? 'ok' : 'ko') + '">' + esc(y.claim.text) + '</div>' : '') +
    '<button type="button" class="btn big" style="background:var(--bingo)" data-pact="bingo"' + (stage === 'fini' ? ' disabled' : '') + '>BINGO&#160;! ' + (stage === 'fini' ? '' : '(' + bingoKind(stage) + ')') + '</button>' + score;
+ }
+ if (st.screen === 'scores' && st.final) {
+  const rk = st.ranking || [], me = st.teamsOn === false ? PL.pid : PL.team, pod = [rk[1], rk[0], rk[2]], hh = [90, 130, 64], nn = [2, 1, 3];
+  return '<span class="mut small" style="text-align:center">' + (st.event ? esc(st.title) + ' · ' : '') + 'Classement final</span><h1 style="font-size:28px;text-align:center">' + (rk[0] ? (rk[0].id === me ? (st.teamsOn === false ? 'Tu as gagné&#160;!' : 'Ton équipe a gagné&#160;!') : 'Bravo ' + esc(rk[0].name) + '&#160;!') : 'Fin de la partie') + '</h1>' +
+   '<div class="pl-podium">' + pod.map((t, i) => t ? '<div class="pp"><span class="nm">' + esc(t.name) + '</span><span class="sc">' + fmtPts(t.score) + '</span><div class="blk" style="height:' + hh[i] + 'px;background:' + esc(t.color) + (t.id === me ? ';box-shadow:0 0 0 3px #fff' : '') + '">' + nn[i] + '</div></div>' : '<div class="pp"></div>').join('') + '</div>' +
+   '<div style="display:flex;align-items:flex-end;gap:12px;justify-content:center"><span class="pl-rank">' + (y.rank || '–') + (y.rank === 1 ? 'ᵉʳ' : 'ᵉ') + '</span><span class="mut" style="padding-bottom:8px">sur ' + (y.of || 0) + ' · ' + fmtPts(y.pts != null ? y.pts : y.score) + ' pts</span></div>' +
+   '<div class="list" style="gap:6px">' + rk.slice(3, 8).map((t, i) => '<div class="item" style="padding:8px 12px;' + (t.id === me ? 'border-color:' + esc(t.color) : '') + '"><span class="num" style="background:' + esc(t.color) + ';width:28px;height:28px">' + (i + 4) + '</span><b style="flex:1">' + esc(t.name) + '</b><span class="score" style="font-size:17px">' + fmtPts(t.score) + '</span></div>').join('') + '</div>';
+ }
+ if (st.screen === 'scores' && st.event) {
+  const me = st.teamsOn === false ? PL.pid : PL.team, sup = n => n === 1 ? 'ᵉʳ' : 'ᵉ';
+  return '<span class="mut small">' + esc(st.title) + '</span><h1 style="font-size:28px">Session ' + (st.round ? st.round.idx + 1 : '') + ' terminée</h1>' +
+   '<div class="card" style="padding:14px;gap:4px"><span class="mut small">Cette session</span><b style="font-size:26px">' + (y.rank || '–') + sup(y.rank) + ' <span class="mut" style="font-size:16px">sur ' + (y.of || 0) + ' · ' + fmtPts(y.pts) + ' pts</span></b></div>' +
+   '<div class="card" style="padding:14px;gap:4px"><span class="mut small">Classement général</span><b style="font-size:26px">' + (y.grank || '–') + sup(y.grank) + ' <span class="mut" style="font-size:16px">sur ' + (y.of || 0) + ' · ' + fmtPts(y.gscore) + ' pts</span></b></div>' +
+   '<div class="list" style="gap:6px">' + (st.general || []).map((t, i) => '<div class="item" style="padding:8px 12px;' + (t.id === me ? 'border-color:' + esc(t.color) : '') + '"><span class="num" style="background:' + esc(t.color) + ';width:28px;height:28px">' + (i + 1) + '</span><b style="flex:1">' + esc(t.name) + '</b><span class="score" style="font-size:17px">' + fmtPts(t.score) + '</span></div>').join('') + '</div>' +
+   '<div class="help small">La prochaine session va commencer, reste connecté&#160;!</div>';
  }
  if (st.screen === 'board' || (st.screen === 'scores' && st.teamsOn === false)) {
   const me = st.teamsOn === false ? PL.pid : PL.team;
@@ -3067,6 +3114,7 @@ const famInfo = id => QUICK_FAMS.find(f => f.id === id);
 function famIcon(f, size, color) { return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="none" stroke="' + (color || '#14112B') + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + f.icon + '</svg>'; }
 
 function sessionTitle() {
+ if (isEvent()) return SESSION.name || 'Soirée';
  if (!SESSION || SESSION.kind !== 'quick') return SETUP.gameName;
  const r = SESSION.rounds[0], f = famInfo(SESSION.fam);
  const unit = r.type === 'quiz' ? 'questions' : r.type === 'mosaic' ? 'images' : r.type === 'blind' ? 'extraits' : 'morceaux';
@@ -3081,13 +3129,17 @@ function resetScores() {
  Object.values(PLAYERS).forEach(p => { p.score = 0; p.prev = 0; p.lastResult = null; p.claimMsg = null; });
  saveSetup(); savePlayers();
 }
-function createSession(fam, param) {
+function makeRound(fam, param) {
  let r;
  if (fam === 'quiz') r = { type: 'quiz', themes: param === 'all' ? QUIZ.map(t => t.id) : [param], count: 12, time: 20 };
  if (fam === 'mosaic') r = { type: 'mosaic', cat: param || 'Tous', count: 8, grid: 6, speed: 0.5 };
  if (fam === 'blind') r = { type: 'blind', source: param || 'list', count: 10, duration: 20 };
  if (fam === 'bingo') r = { type: 'bingo', count: 24, ptsLine: 200, ptsTwo: 400, ptsFull: 600 };
  r.id = 's-' + uid();
+ return r;
+}
+function createSession(fam, param) {
+ const r = makeRound(fam, param);
  SESSION = { kind: 'quick', fam, rounds: [r], answerMode: fam === 'bingo' ? 'qr' : (UI.lastMode || 'qr'), teams: false };
  resetLive();
  UI.tab = 'qprep';
@@ -3102,12 +3154,13 @@ function startQuick() {
  UI.tab = 'live';
  if (r.type === 'bingo') nextStep(); else renderApp();
 }
-function quickReady() {
- const r = SESSION && SESSION.rounds[0]; if (!r) return { ok: false, why: '' };
+function quickReady() { return roundReady(SESSION && SESSION.rounds[0]); }
+function roundReady(r) {
+ if (!r) return { ok: false, why: '' };
  const av = available(r);
  if (r.type === 'bingo') return av >= 12 ? { ok: true } : { ok: false, why: 'Il faut au moins 12 chansons (Bibliothèque › Bingo).' };
  if (r.type === 'blind' && r.source === 'audio' && !PLAYLIST.length) return { ok: false, why: 'Charge d\'abord des fichiers audio.' };
- if (!av) return { ok: false, why: 'Rien à jouer pour l\'instant.' };
+ if (!av) return { ok: false, why: r.type === 'blind' ? (r.source === 'list' ? 'Ta liste de chansons est vide : ajoute des chansons (Bibliothèque › Bingo) ou choisis « Mes fichiers audio ».' : 'Charge d\'abord des fichiers audio (Bibliothèque › Blind test).') : r.type === 'mosaic' ? 'Ajoute des images dans la Bibliothèque › Découverte.' : 'Rien à jouer pour l\'instant.' };
  if (modeQR() && (r.type === 'blind' || (r.type === 'mosaic' && r.answer !== 'text')) && av < 4) return { ok: false, why: 'Il faut au moins 4 éléments pour proposer des réponses à choix sur les téléphones (ou choisis « Réponse écrite »).' };
  return { ok: true };
 }
@@ -3117,7 +3170,37 @@ function homeView() {
  return '<div class="home"><div class="home-hero"><div class="logo" style="font-size:44px;letter-spacing:-1.5px">LUDO<span>LIVE</span></div><p class="mut" style="margin:0;font-size:17px">Que veux-tu animer&#160;?</p></div>' +
   '<div class="tiles">' + QUICK_FAMS.map(f => '<button type="button" class="tile' + (f.id === 'vtep' ? ' soon' : '') + '" style="--c:' + f.color + '" data-act="fam" data-id="' + f.id + '"><span class="tile-ic">' + famIcon(f, 34) + '</span><span class="tile-n">' + f.name + '</span><span class="tile-d">' + esc(f.desc) + '</span></button>').join('') + '</div>' +
   homeRoomHTML() +
-  '<div class="btns" style="justify-content:center"><button type="button" class="btn ghost" data-act="tab" data-id="prep">Soirée complète (plusieurs jeux)</button><button type="button" class="btn ghost" data-act="tab" data-id="questions">Bibliothèque</button><button type="button" class="btn ghost" data-act="tab" data-id="salle">Écrans, buzzers &amp; QR code</button></div></div>';
+  '<div class="btns" style="justify-content:center"><button type="button" class="btn" data-act="tab" data-id="event">Programmer une soirée (plusieurs sessions)</button><button type="button" class="btn ghost" data-act="tab" data-id="questions">Bibliothèque</button><button type="button" class="btn ghost" data-act="tab" data-id="salle">Écrans, buzzers &amp; QR code</button></div></div>';
+}
+const EV_FAMS = [['quiz', 'Quiz'], ['blind', 'Blind test'], ['bingo', 'Bingo'], ['mosaic', 'Découverte']];
+function evDraft() { if (!SETUP.event) SETUP.event = { name: '', rounds: [makeRound('quiz', (QUIZ[0] || {}).id), makeRound('blind', 'list')], answerMode: 'qr', teams: false }; return SETUP.event; }
+function evSel(f, i, cur, opts) { return '<select data-f="' + f + '" data-id="' + i + '">' + opts.map(o => '<option value="' + esc(o[0]) + '"' + (String(o[0]) === String(cur) ? ' selected' : '') + '>' + esc(o[1]) + '</option>').join('') + '</select>'; }
+function evRoundRow(r, i) {
+ const f = famInfo(r.type) || {};
+ const typeChips = EV_FAMS.map(([id, nm]) => '<button type="button" class="chip' + (r.type === id ? ' on' : '') + '" data-act="ev-type" data-i="' + i + '" data-id="' + id + '">' + nm + '</button>').join('');
+ let det = '';
+ if (r.type === 'quiz') det = '<label class="f">Thème' + evSel('ev.theme', i, (r.themes || []).length > 1 ? 'all' : (r.themes || [])[0], QUIZ.filter(t => t.questions.length).map(t => [t.id, t.name + ' (' + t.questions.length + ')']).concat([['all', 'Mélange de tous les thèmes']])) + '</label><label class="f">Questions' + evSel('ev.count', i, r.count, [[10, '10'], [12, '12'], [15, '15'], [20, '20']]) + '</label><label class="f">Temps' + evSel('ev.time', i, r.time, [[10, '10 s'], [15, '15 s'], [20, '20 s'], [30, '30 s']]) + '</label>';
+ if (r.type === 'blind') det = '<label class="f">Musique' + evSel('ev.source', i, r.source, [['audio', 'Mes fichiers audio (' + PLAYLIST.length + ')'], ['list', 'Liste de chansons (' + bingoPool().length + ')']]) + '</label><label class="f">Extraits' + evSel('ev.count', i, r.count, [[10, '10'], [15, '15'], [20, '20']]) + '</label><label class="f">Temps' + evSel('ev.duration', i, r.duration, [[15, '15 s'], [20, '20 s'], [30, '30 s']]) + '</label>';
+ if (r.type === 'bingo') det = '<label class="f">Morceaux tirés' + evSel('ev.count', i, r.count, [[20, '20'], [24, '24'], [30, '30']]) + '</label><span class="mut small">Ligne, 2 lignes, carton plein</span>';
+ if (r.type === 'mosaic') det = '<label class="f">Catégorie' + evSel('ev.cat', i, r.cat, [['Tous', 'Toutes (' + DISC.length + ')']].concat(CATS.filter(c => DISC.some(d => d.cat === c)).map(c => [c, c]))) + '</label><label class="f">Images' + evSel('ev.count', i, r.count, [[5, '5'], [8, '8'], [10, '10'], [15, '15']]) + '</label><label class="f">Réponse' + evSel('ev.answer', i, r.answer || 'c4', [['c4', '4 choix'], ['c6', '6 choix'], ['text', 'Réponse écrite']]) + '</label>';
+ const ok = roundReadyFor(r);
+ return '<div class="item" style="flex-direction:column;align-items:stretch;gap:10px;border-left:6px solid ' + (f.color || 'var(--line)') + '"><div class="btns" style="justify-content:space-between"><b style="font-size:18px">Session ' + (i + 1) + '</b><div class="btns" style="gap:6px">' + typeChips + '</div></div><div class="btns" style="align-items:flex-end">' + det + '</div>' + (ok.ok ? '' : '<span class="warn small">' + esc(ok.why) + '</span>') + '</div>';
+}
+function roundReadyFor(r) { const keep = SESSION; SESSION = { kind: 'event', rounds: [r], answerMode: evDraft().answerMode, teams: evDraft().teams, results: [] }; let res; try { res = roundReady(r); } finally { SESSION = keep; } return res; }
+function eventView() {
+ const ev = evDraft(), n = ev.rounds.length, on = onlinePlayers(), url = joinUrl();
+ const allOk = n > 0 && ev.rounds.every(r => roundReadyFor(r).ok);
+ const mins = Math.round(ev.rounds.reduce((t, r) => t + roundSeconds(r), 0) / 60);
+ return '<div class="flow"><div class="flow-h"><div><span class="kicker" style="color:var(--quiz)">Soirée programmée</span><h1 style="font-size:30px">Programmer une soirée</h1></div></div><div class="row"><div class="grow" style="display:flex;flex-direction:column;gap:16px">' +
+  '<div class="card"><label class="f">Nom de la soirée (affiché sur le grand écran)<input type="text" value="' + esc(ev.name) + '" data-f="ev.name" placeholder="Ex. : Soirée entreprise Tarte aux pommes"></label>' +
+  '<div class="opt"><span class="mut small">Combien de sessions&#160;?</span><div class="btns">' + [1, 2, 3, 4, 5, 6, 7, 8].map(k => '<button type="button" class="chip' + (k === n ? ' on' : '') + '" data-act="ev-count" data-id="' + k + '">' + k + '</button>').join('') + '</div></div>' +
+  '<div class="opt"><span class="mut small">Comment répondent les joueurs&#160;?</span><div class="btns"><button type="button" class="chip' + (ev.answerMode === 'qr' ? ' on' : '') + '" data-act="ev-mode" data-id="qr">Téléphones (QR code)</button><button type="button" class="chip' + (ev.answerMode === 'buzzers' ? ' on' : '') + '" data-act="ev-mode" data-id="buzzers">Buzzers physiques</button></div></div>' +
+  '<div class="opt"><span class="mut small">Classement</span><div class="btns"><button type="button" class="chip' + (!ev.teams && ev.answerMode === 'qr' ? ' on' : '') + '" data-act="ev-teams" data-id="0"' + (ev.answerMode === 'buzzers' ? ' disabled' : '') + '>Chacun pour soi</button><button type="button" class="chip' + (ev.teams || ev.answerMode === 'buzzers' ? ' on' : '') + '" data-act="ev-teams" data-id="1">Par équipes</button>' + (ev.teams || ev.answerMode === 'buzzers' ? '<button type="button" class="btn ghost" data-act="tab" data-id="prep">Noms des équipes</button>' : '') + '</div></div></div>' +
+  '<div class="card"><h3>Les sessions, dans l\'ordre</h3><div class="list">' + ev.rounds.map(evRoundRow).join('') + '</div><span class="mut small">Un classement s\'affiche à la fin de chaque session, puis un grand classement général et un podium à la fin de la soirée. Les joueurs scannent le QR code une seule fois.</span></div></div>' +
+  '<aside class="side" style="display:flex;flex-direction:column;gap:16px"><div class="card"><h3>Résumé</h3><div class="btns" style="justify-content:space-between"><span class="mut">Sessions</span><b>' + n + '</b></div><div class="btns" style="justify-content:space-between"><span class="mut">Durée estimée</span><b>' + (mins >= 60 ? Math.floor(mins / 60) + ' h ' + String(mins % 60).padStart(2, '0') : mins + ' min') + '</b></div>' +
+  ev.rounds.map((r, i) => '<span class="small"><b>' + (i + 1) + '.</b> ' + esc((famInfo(r.type) || {}).name + ' · ' + roundTitle(r)) + '</span>').join('') + '</div>' +
+  '<div class="card"><div class="btns" style="justify-content:space-between"><h3>Joueurs connectés</h3><span class="bignum">' + on.length + '</span></div>' + (url ? '<div class="qrbox" style="width:150px">' + qrSVG(url) + '</div>' : '<span class="mut small">' + (hostNet && hostNet.kind === 'local' ? 'Mode test sans serveur.' : 'Connexion au serveur…') + '</span>') + (on.length ? '<span class="small">' + on.slice(0, 20).map(p => esc(p.name)).join(', ') + '</span>' : '') + '<button type="button" class="btn ghost" data-act="open-proj">Double écran</button></div>' +
+  '<button type="button" class="btn big" data-act="ev-start"' + (allOk ? '' : ' disabled') + '>' + ICON.play + ' Valider et commencer la soirée</button>' + (allOk ? '' : '<span class="mut small">Complète les sessions signalées en orange.</span>') + '</aside></div></div>';
 }
 function homeRoomHTML() {
  const on = onlinePlayers(), url = joinUrl();
