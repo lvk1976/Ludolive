@@ -1,0 +1,682 @@
+{
+"version": 1,
+"packs": [
+{
+"id": "drapeaux",
+"name": "Drapeaux du monde",
+"cat": "Drapeau",
+"items": [
+{
+"file": "drapeaux/france.png",
+"answer": "France"
+},
+{
+"file": "drapeaux/italie.png",
+"answer": "Italie"
+},
+{
+"file": "drapeaux/belgique.png",
+"answer": "Belgique"
+},
+{
+"file": "drapeaux/irlande.png",
+"answer": "Irlande"
+},
+{
+"file": "drapeaux/cote-d-ivoire.png",
+"answer": "Côte d'Ivoire"
+},
+{
+"file": "drapeaux/mali.png",
+"answer": "Mali"
+},
+{
+"file": "drapeaux/guinee.png",
+"answer": "Guinée"
+},
+{
+"file": "drapeaux/roumanie.png",
+"answer": "Roumanie"
+},
+{
+"file": "drapeaux/nigeria.png",
+"answer": "Nigeria"
+},
+{
+"file": "drapeaux/perou.png",
+"answer": "Pérou"
+},
+{
+"file": "drapeaux/allemagne.png",
+"answer": "Allemagne"
+},
+{
+"file": "drapeaux/pays-bas.png",
+"answer": "Pays-Bas"
+},
+{
+"file": "drapeaux/luxembourg.png",
+"answer": "Luxembourg"
+},
+{
+"file": "drapeaux/autriche.png",
+"answer": "Autriche"
+},
+{
+"file": "drapeaux/russie.png",
+"answer": "Russie"
+},
+{
+"file": "drapeaux/hongrie.png",
+"answer": "Hongrie"
+},
+{
+"file": "drapeaux/bulgarie.png",
+"answer": "Bulgarie"
+},
+{
+"file": "drapeaux/estonie.png",
+"answer": "Estonie"
+},
+{
+"file": "drapeaux/lituanie.png",
+"answer": "Lituanie"
+},
+{
+"file": "drapeaux/armenie.png",
+"answer": "Arménie"
+},
+{
+"file": "drapeaux/yemen.png",
+"answer": "Yémen"
+},
+{
+"file": "drapeaux/sierra-leone.png",
+"answer": "Sierra Leone"
+},
+{
+"file": "drapeaux/gabon.png",
+"answer": "Gabon"
+},
+{
+"file": "drapeaux/colombie.png",
+"answer": "Colombie"
+},
+{
+"file": "drapeaux/lettonie.png",
+"answer": "Lettonie"
+},
+{
+"file": "drapeaux/pologne.png",
+"answer": "Pologne"
+},
+{
+"file": "drapeaux/indonesie.png",
+"answer": "Indonésie"
+},
+{
+"file": "drapeaux/ukraine.png",
+"answer": "Ukraine"
+},
+{
+"file": "drapeaux/suede.png",
+"answer": "Suède"
+},
+{
+"file": "drapeaux/norvege.png",
+"answer": "Norvège"
+},
+{
+"file": "drapeaux/danemark.png",
+"answer": "Danemark"
+},
+{
+"file": "drapeaux/finlande.png",
+"answer": "Finlande"
+},
+{
+"file": "drapeaux/islande.png",
+"answer": "Islande"
+},
+{
+"file": "drapeaux/japon.png",
+"answer": "Japon"
+},
+{
+"file": "drapeaux/bangladesh.png",
+"answer": "Bangladesh"
+},
+{
+"file": "drapeaux/laos.png",
+"answer": "Laos"
+},
+{
+"file": "drapeaux/suisse.png",
+"answer": "Suisse"
+},
+{
+"file": "drapeaux/georgie.png",
+"answer": "Géorgie"
+},
+{
+"file": "drapeaux/viet-nam.png",
+"answer": "Viêt Nam"
+},
+{
+"file": "drapeaux/somalie.png",
+"answer": "Somalie"
+},
+{
+"file": "drapeaux/chine.png",
+"answer": "Chine"
+},
+{
+"file": "drapeaux/chili.png",
+"answer": "Chili"
+},
+{
+"file": "drapeaux/cuba.png",
+"answer": "Cuba"
+},
+{
+"file": "drapeaux/turquie.png",
+"answer": "Turquie"
+},
+{
+"file": "drapeaux/etats-unis.png",
+"answer": "États-Unis"
+},
+{
+"file": "drapeaux/ghana.png",
+"answer": "Ghana"
+},
+{
+"file": "drapeaux/cameroun.png",
+"answer": "Cameroun"
+},
+{
+"file": "drapeaux/senegal.png",
+"answer": "Sénégal"
+},
+{
+"file": "drapeaux/burkina-faso.png",
+"answer": "Burkina Faso"
+},
+{
+"file": "drapeaux/royaume-uni.png",
+"answer": "Royaume-Uni"
+},
+{
+"file": "drapeaux/grece.png",
+"answer": "Grèce"
+},
+{
+"file": "drapeaux/thailande.png",
+"answer": "Thaïlande"
+},
+{
+"file": "drapeaux/jamaique.png",
+"answer": "Jamaïque"
+},
+{
+"file": "drapeaux/tchequie.png",
+"answer": "Tchéquie"
+},
+{
+"file": "drapeaux/madagascar.png",
+"answer": "Madagascar"
+},
+{
+"file": "drapeaux/benin.png",
+"answer": "Bénin"
+},
+{
+"file": "drapeaux/maurice.png",
+"answer": "Maurice"
+},
+{
+"file": "drapeaux/emirats-arabes-unis.png",
+"answer": "Émirats arabes unis"
+},
+{
+"file": "drapeaux/inde.png",
+"answer": "Inde"
+},
+{
+"file": "drapeaux/israel.png",
+"answer": "Israël"
+},
+{
+"file": "drapeaux/argentine.png",
+"answer": "Argentine"
+},
+{
+"file": "drapeaux/maroc.png",
+"answer": "Maroc"
+}
+]
+},
+{
+"id": "films-emojis",
+"name": "Films en émojis",
+"cat": "Film en émojis",
+"items": [
+{
+"file": "films-emojis/le-roi-lion.jpg",
+"answer": "Le Roi lion"
+},
+{
+"file": "films-emojis/titanic.jpg",
+"answer": "Titanic"
+},
+{
+"file": "films-emojis/le-monde-de-nemo.jpg",
+"answer": "Le Monde de Nemo"
+},
+{
+"file": "films-emojis/jurassic-park.jpg",
+"answer": "Jurassic Park"
+},
+{
+"file": "films-emojis/harry-potter.jpg",
+"answer": "Harry Potter"
+},
+{
+"file": "films-emojis/la-reine-des-neiges.jpg",
+"answer": "La Reine des neiges"
+},
+{
+"file": "films-emojis/les-dents-de-la-mer.jpg",
+"answer": "Les Dents de la mer"
+},
+{
+"file": "films-emojis/spider-man.jpg",
+"answer": "Spider-Man"
+},
+{
+"file": "films-emojis/retour-vers-le-futur.jpg",
+"answer": "Retour vers le futur"
+},
+{
+"file": "films-emojis/toy-story.jpg",
+"answer": "Toy Story"
+},
+{
+"file": "films-emojis/le-seigneur-des-anneaux.jpg",
+"answer": "Le Seigneur des anneaux"
+},
+{
+"file": "films-emojis/star-wars.jpg",
+"answer": "Star Wars"
+},
+{
+"file": "films-emojis/ratatouille.jpg",
+"answer": "Ratatouille"
+},
+{
+"file": "films-emojis/cendrillon.jpg",
+"answer": "Cendrillon"
+},
+{
+"file": "films-emojis/la-belle-et-la-bete.jpg",
+"answer": "La Belle et la Bête"
+},
+{
+"file": "films-emojis/blanche-neige-et-les-sept-nains.jpg",
+"answer": "Blanche-Neige et les Sept Nains"
+},
+{
+"file": "films-emojis/pinocchio.jpg",
+"answer": "Pinocchio"
+},
+{
+"file": "films-emojis/le-livre-de-la-jungle.jpg",
+"answer": "Le Livre de la jungle"
+},
+{
+"file": "films-emojis/aladdin.jpg",
+"answer": "Aladdin"
+},
+{
+"file": "films-emojis/la-petite-sirene.jpg",
+"answer": "La Petite Sirène"
+},
+{
+"file": "films-emojis/shrek.jpg",
+"answer": "Shrek"
+},
+{
+"file": "films-emojis/matrix.jpg",
+"answer": "Matrix"
+},
+{
+"file": "films-emojis/e-t-l-extra-terrestre.jpg",
+"answer": "E.T. l'extra-terrestre"
+},
+{
+"file": "films-emojis/king-kong.jpg",
+"answer": "King Kong"
+},
+{
+"file": "films-emojis/sos-fantomes.jpg",
+"answer": "SOS Fantômes"
+},
+{
+"file": "films-emojis/le-magicien-d-oz.jpg",
+"answer": "Le Magicien d'Oz"
+},
+{
+"file": "films-emojis/cars.jpg",
+"answer": "Cars"
+},
+{
+"file": "films-emojis/la-haut.jpg",
+"answer": "Là-haut"
+},
+{
+"file": "films-emojis/pirates-des-caraibes.jpg",
+"answer": "Pirates des Caraïbes"
+},
+{
+"file": "films-emojis/intouchables.jpg",
+"answer": "Intouchables"
+},
+{
+"file": "films-emojis/kung-fu-panda.jpg",
+"answer": "Kung Fu Panda"
+},
+{
+"file": "films-emojis/madagascar.jpg",
+"answer": "Madagascar"
+},
+{
+"file": "films-emojis/l-age-de-glace.jpg",
+"answer": "L'Âge de glace"
+},
+{
+"file": "films-emojis/les-indestructibles.jpg",
+"answer": "Les Indestructibles"
+},
+{
+"file": "films-emojis/coco.jpg",
+"answer": "Coco"
+},
+{
+"file": "films-emojis/vice-versa.jpg",
+"answer": "Vice-Versa"
+},
+{
+"file": "films-emojis/zootopie.jpg",
+"answer": "Zootopie"
+},
+{
+"file": "films-emojis/les-minions.jpg",
+"answer": "Les Minions"
+},
+{
+"file": "films-emojis/rocky.jpg",
+"answer": "Rocky"
+},
+{
+"file": "films-emojis/top-gun.jpg",
+"answer": "Top Gun"
+},
+{
+"file": "films-emojis/avatar.jpg",
+"answer": "Avatar"
+},
+{
+"file": "films-emojis/inception.jpg",
+"answer": "Inception"
+},
+{
+"file": "films-emojis/forrest-gump.jpg",
+"answer": "Forrest Gump"
+},
+{
+"file": "films-emojis/charlie-et-la-chocolaterie.jpg",
+"answer": "Charlie et la Chocolaterie"
+},
+{
+"file": "films-emojis/mary-poppins.jpg",
+"answer": "Mary Poppins"
+},
+{
+"file": "films-emojis/lilo-et-stitch.jpg",
+"answer": "Lilo et Stitch"
+},
+{
+"file": "films-emojis/dumbo.jpg",
+"answer": "Dumbo"
+},
+{
+"file": "films-emojis/bambi.jpg",
+"answer": "Bambi"
+},
+{
+"file": "films-emojis/les-101-dalmatiens.jpg",
+"answer": "Les 101 Dalmatiens"
+},
+{
+"file": "films-emojis/mulan.jpg",
+"answer": "Mulan"
+},
+{
+"file": "films-emojis/raiponce.jpg",
+"answer": "Raiponce"
+},
+{
+"file": "films-emojis/le-grand-bleu.jpg",
+"answer": "Le Grand Bleu"
+},
+{
+"file": "films-emojis/psychose.jpg",
+"answer": "Psychose"
+},
+{
+"file": "films-emojis/jumanji.jpg",
+"answer": "Jumanji"
+},
+{
+"file": "films-emojis/batman.jpg",
+"answer": "Batman"
+},
+{
+"file": "films-emojis/wall-e.jpg",
+"answer": "WALL-E"
+},
+{
+"file": "films-emojis/peter-pan.jpg",
+"answer": "Peter Pan"
+},
+{
+"file": "films-emojis/le-bossu-de-notre-dame.jpg",
+"answer": "Le Bossu de Notre-Dame"
+}
+]
+},
+{
+"id": "expressions-emojis",
+"name": "Expressions en émojis",
+"cat": "Expression en émojis",
+"items": [
+{
+"file": "expressions-emojis/avoir-un-chat-dans-la-gorge.jpg",
+"answer": "Avoir un chat dans la gorge"
+},
+{
+"file": "expressions-emojis/poser-un-lapin.jpg",
+"answer": "Poser un lapin"
+},
+{
+"file": "expressions-emojis/avoir-le-cafard.jpg",
+"answer": "Avoir le cafard"
+},
+{
+"file": "expressions-emojis/tomber-dans-les-pommes.jpg",
+"answer": "Tomber dans les pommes"
+},
+{
+"file": "expressions-emojis/couter-les-yeux-de-la-tete.jpg",
+"answer": "Coûter les yeux de la tête"
+},
+{
+"file": "expressions-emojis/avoir-la-main-verte.jpg",
+"answer": "Avoir la main verte"
+},
+{
+"file": "expressions-emojis/mettre-son-grain-de-sel.jpg",
+"answer": "Mettre son grain de sel"
+},
+{
+"file": "expressions-emojis/etre-dans-la-lune.jpg",
+"answer": "Être dans la lune"
+},
+{
+"file": "expressions-emojis/pleuvoir-des-cordes.jpg",
+"answer": "Pleuvoir des cordes"
+},
+{
+"file": "expressions-emojis/donner-sa-langue-au-chat.jpg",
+"answer": "Donner sa langue au chat"
+},
+{
+"file": "expressions-emojis/avoir-des-fourmis-dans-les-jambes.jpg",
+"answer": "Avoir des fourmis dans les jambes"
+},
+{
+"file": "expressions-emojis/prendre-la-mouche.jpg",
+"answer": "Prendre la mouche"
+},
+{
+"file": "expressions-emojis/etre-comme-un-poisson-dans-l-eau.jpg",
+"answer": "Être comme un poisson dans l'eau"
+},
+{
+"file": "expressions-emojis/tirer-les-vers-du-nez.jpg",
+"answer": "Tirer les vers du nez"
+},
+{
+"file": "expressions-emojis/avoir-une-araignee-au-plafond.jpg",
+"answer": "Avoir une araignée au plafond"
+},
+{
+"file": "expressions-emojis/se-creuser-la-tete.jpg",
+"answer": "Se creuser la tête"
+},
+{
+"file": "expressions-emojis/avoir-le-c-ur-sur-la-main.jpg",
+"answer": "Avoir le cœur sur la main"
+},
+{
+"file": "expressions-emojis/raconter-des-salades.jpg",
+"answer": "Raconter des salades"
+},
+{
+"file": "expressions-emojis/mettre-les-pieds-dans-le-plat.jpg",
+"answer": "Mettre les pieds dans le plat"
+},
+{
+"file": "expressions-emojis/faire-la-grasse-matinee.jpg",
+"answer": "Faire la grasse matinée"
+},
+{
+"file": "expressions-emojis/avoir-les-dents-longues.jpg",
+"answer": "Avoir les dents longues"
+},
+{
+"file": "expressions-emojis/etre-sur-son-trente-et-un.jpg",
+"answer": "Être sur son trente-et-un"
+},
+{
+"file": "expressions-emojis/tomber-des-nues.jpg",
+"answer": "Tomber des nues"
+},
+{
+"file": "expressions-emojis/couper-la-poire-en-deux.jpg",
+"answer": "Couper la poire en deux"
+},
+{
+"file": "expressions-emojis/avoir-la-peche.jpg",
+"answer": "Avoir la pêche"
+},
+{
+"file": "expressions-emojis/etre-une-poule-mouillee.jpg",
+"answer": "Être une poule mouillée"
+},
+{
+"file": "expressions-emojis/faire-d-une-pierre-deux-coups.jpg",
+"answer": "Faire d'une pierre deux coups"
+},
+{
+"file": "expressions-emojis/les-carottes-sont-cuites.jpg",
+"answer": "Les carottes sont cuites"
+},
+{
+"file": "expressions-emojis/avoir-un-trou-de-memoire.jpg",
+"answer": "Avoir un trou de mémoire"
+},
+{
+"file": "expressions-emojis/mettre-la-main-a-la-pate.jpg",
+"answer": "Mettre la main à la pâte"
+},
+{
+"file": "expressions-emojis/etre-muet-comme-une-carpe.jpg",
+"answer": "Être muet comme une carpe"
+},
+{
+"file": "expressions-emojis/rire-jaune.jpg",
+"answer": "Rire jaune"
+},
+{
+"file": "expressions-emojis/voir-la-vie-en-rose.jpg",
+"answer": "Voir la vie en rose"
+},
+{
+"file": "expressions-emojis/avoir-le-bras-long.jpg",
+"answer": "Avoir le bras long"
+},
+{
+"file": "expressions-emojis/revenir-a-ses-moutons.jpg",
+"answer": "Revenir à ses moutons"
+},
+{
+"file": "expressions-emojis/passer-du-coq-a-l-ane.jpg",
+"answer": "Passer du coq à l'âne"
+},
+{
+"file": "expressions-emojis/quand-les-poules-auront-des-dents.jpg",
+"answer": "Quand les poules auront des dents"
+},
+{
+"file": "expressions-emojis/etre-fauche-comme-les-bles.jpg",
+"answer": "Être fauché comme les blés"
+},
+{
+"file": "expressions-emojis/prendre-ses-jambes-a-son-cou.jpg",
+"answer": "Prendre ses jambes à son cou"
+},
+{
+"file": "expressions-emojis/la-cerise-sur-le-gateau.jpg",
+"answer": "La cerise sur le gâteau"
+},
+{
+"file": "expressions-emojis/comme-un-elephant-dans-un-magasin-de-porcelaine.jpg",
+"answer": "Comme un éléphant dans un magasin de porcelaine"
+},
+{
+"file": "expressions-emojis/un-froid-de-loup.jpg",
+"answer": "Un froid de loup"
+},
+{
+"file": "expressions-emojis/ruse-comme-un-renard.jpg",
+"answer": "Rusé comme un renard"
+},
+{
+"file": "expressions-emojis/une-tempete-dans-un-verre-d-eau.jpg",
+"answer": "Une tempête dans un verre d'eau"
+}
+]
+}
+]
+}

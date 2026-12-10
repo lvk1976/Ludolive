@@ -56,6 +56,18 @@ const server = http.createServer((req, res) => {
     });
     return;
   }
+  if (url.pathname.startsWith('/packs/')) {
+    const rel = decodeURIComponent(url.pathname.slice(7));
+    const base = path.join(__dirname, 'packs'), file = path.join(base, rel);
+    if (!file.startsWith(base + path.sep) || rel.includes('..')) { res.writeHead(403); res.end(); return; }
+    const types = { '.json': 'application/json; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml' };
+    fs.readFile(file, (err, buf) => {
+      if (err) { res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }); res.end('Introuvable'); return; }
+      res.writeHead(200, { 'Content-Type': types[path.extname(file).toLowerCase()] || 'application/octet-stream', 'Cache-Control': 'public, max-age=86400' });
+      res.end(buf);
+    });
+    return;
+  }
   if (url.pathname === '/health') { res.writeHead(200, { 'Content-Type': 'text/plain' }); res.end('ok'); return; }
   res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }); res.end('Introuvable');
 });

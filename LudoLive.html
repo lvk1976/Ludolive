@@ -1532,7 +1532,7 @@ const FAM = {
  mosaic:{name:'Découverte',color:'#B79CFF',rule:'L\'image se dévoile carré par carré. Plus vous êtes rapides, plus vous gagnez !'},
  bingo:{name:'Bingo musical',color:'#5EC8FF',rule:'Cochez sur votre téléphone les chansons qui passent : d\'abord une ligne, puis le carton plein !'}
 };
-const CATS = ['Acteur / actrice','Chanteur / chanteuse','Politique','Personnalité','Film','Série TV','Autre'];
+const CATS = ['Acteur / actrice','Chanteur / chanteuse','Politique','Personnalité','Film','Série TV','Drapeau','Film en émojis','Expression en émojis','Monument','Animal','Plat','Autre'];
 const LETTERS = ['A','B','C','D','E','F'];
 const ANS_COLORS = ['#FFC83D','#FF5FA2','#5EC8FF','#B79CFF','#3EE6B0','#FF9F45'];
 const TILE_SHADES = ['#2A2452','#4A35A8','#332C60'];
@@ -2057,7 +2057,7 @@ function timerText() { const r = curRound(); if (!r) return ''; if (r.type === '
 /* =========================================================
    Rendu de la scène (projection et aperçu)
    ========================================================= */
-function promptFor(cat) { if (cat === 'Film') return 'Quel est ce film ?'; if (cat === 'Série TV') return 'Quelle est cette série ?'; if (cat === 'Autre') return 'Qu\'est-ce que c\'est ?'; return 'Qui est-ce ?'; }
+function promptFor(cat) { if (cat === 'Drapeau') return 'De quel pays est ce drapeau ?'; if (cat === 'Film en émojis') return 'Quel film se cache derrière ces émojis ?'; if (cat === 'Expression en émojis') return 'Quelle expression se cache derrière ces émojis ?'; if (cat === 'Monument') return 'Quel est ce monument ?'; if (cat === 'Animal') return 'Quel est cet animal ?'; if (cat === 'Plat') return 'Quel est ce plat ?'; if (cat === 'Film') return 'Quel est ce film ?'; if (cat === 'Série TV') return 'Quelle est cette série ?'; if (cat === 'Autre') return 'Qu\'est-ce que c\'est ?'; return 'Qui est-ce ?'; }
 function stripHTML(st) {
  if (st.teamsOn === false) return '<div class="s-strip">' + (st.ranking || []).slice(0, 5).map((p, i) => '<div><span class="s-dot" style="background:' + esc(p.color) + '"></span>' + (i + 1) + '. ' + en(p) + '<b>' + fmtPts(p.score) + '</b></div>').join('') + '</div>';
  return '<div class="s-strip">' + st.teams.map(t => '<div class="' + (st.locked.includes(t.id) ? 'out' : '') + '"><span class="s-dot" style="background:' + esc(t.color) + '"></span>' + esc(t.name) + '<b>' + fmtPts(t.score) + '</b></div>').join('') + '</div>';
@@ -2212,7 +2212,7 @@ let TVS = null; const IMGS = {}; let tvGot = false, tvHello = null, tvPing = nul
 function toHost(msg) { msg.ll = 1; try { if (window.opener) window.opener.postMessage(msg, '*'); } catch (e) {} if (bc) { try { bc.postMessage(msg); } catch (e) {} } }
 function onTVMessage(d) {
  if (!d || d.ll !== 1 || !isTV) return;
- if (d.type === 'img' && typeof d.data === 'string' && d.data.startsWith('data:image/')) { IMGS[d.id] = d.data; drawTV(); }
+ if (d.type === 'img' && typeof d.data === 'string' && (d.data.startsWith('data:image/') || /^\/packs\/[\w\-\/]+\.(png|jpe?g|webp)$/.test(d.data))) { IMGS[d.id] = d.data; drawTV(); }
  if (d.type === 'state') { TVS = d.st; tvGot = true; drawTV(); }
 }
 function startTV() {
@@ -2411,7 +2411,7 @@ function discEditor() {
  const items = DISC.filter(d => UI.discFilter === 'Tous' || d.cat === UI.discFilter);
  return '<div class="card"><h3>Images à deviner (mosaïque)</h3><span class="mut small">Ajoute tes propres photos ou affiches. La réponse proposée reprend le nom du fichier : tu peux la corriger.</span>' +
   '<div class="drop"><div class="btns"><label class="f">Catégorie des nouvelles images<select data-f="discCat">' + CATS.map(c => '<option' + (c === UI.discCat ? ' selected' : '') + '>' + esc(c) + '</option>').join('') + '</select></label>' +
-  '<label class="btn" style="margin-top:18px">Choisir des images<input type="file" accept="image/*" multiple data-file="images" style="display:none"></label></div><span class="mut small">JPG, PNG ou WebP · réduites automatiquement</span></div>' +
+  '<label class="btn" style="margin-top:18px">Choisir des images<input type="file" accept="image/*" multiple data-file="images" style="display:none"></label></div><span class="mut small">JPG, PNG ou WebP · réduites automatiquement</span></div>' + packsHTML() +
   '<div class="btns">' + ['Tous'].concat(CATS).map(c => '<button type="button" class="chip' + (UI.discFilter === c ? ' on' : '') + '" data-act="disc-filter" data-id="' + esc(c) + '">' + esc(c) + ' (' + (c === 'Tous' ? DISC.length : DISC.filter(d => d.cat === c).length) + ')</button>').join('') + '</div>' +
   (items.length ? '<div class="thumbs">' + items.map(d => '<div class="thumb"><img src="' + esc(d.img) + '" alt="' + esc(d.answer) + '"><div class="in"><input type="text" value="' + esc(d.answer) + '" data-f="disc.answer" data-id="' + d.id + '" aria-label="Réponse"><div class="btns" style="flex-wrap:nowrap"><select data-f="disc.cat" data-id="' + d.id + '" aria-label="Catégorie" style="flex:1">' + CATS.map(c => '<option' + (c === d.cat ? ' selected' : '') + '>' + esc(c) + '</option>').join('') + '</select><button type="button" class="btn ghost icon" data-act="disc-del" data-id="' + d.id + '" aria-label="Supprimer l\'image">' + ICON.del + '</button></div></div></div>').join('') + '</div>' : '<span class="mut">Aucune image pour l\'instant.</span>') + '</div>';
 }
@@ -2611,6 +2611,7 @@ const ACT = {
  'bt-add': () => { const el = $('#newbtheme'); const name = (el && el.value.trim()) || 'Nouveau thème'; const t = { id: 'bt-' + uid(), name: name.slice(0, 60), kind: 'song', items: [] }; SETUP.bingoThemes.push(t); UI.btheme = t.id; saveSetup(); renderView(); },
  'bt-del': () => { const th = bTheme(UI.btheme); if (!th || SETUP.bingoThemes.length < 2) { toast('Garde au moins un thème.'); return; } SETUP.bingoThemes = SETUP.bingoThemes.filter(t => t !== th); UI.btheme = null; saveSetup(); renderView(); },
  'bt-save': () => { const th = bTheme(UI.btheme); const box = $('#btbox'); if (!th || !box) return; const old = {}; th.items.forEach(x => { old[x.label.toLowerCase()] = x; }); const seen = new Set(); th.items = box.value.split(/\r?\n/).map(l => l.trim()).filter(Boolean).map(l => { const p = l.split('|'); const label = p[0].trim().slice(0, 80), sub = p.slice(1).join('|').trim().slice(0, 80); const o = old[label.toLowerCase()]; return { id: o ? o.id : 'bi' + uid(), label, sub, url: o ? o.url : undefined }; }).filter(x => x.label && !seen.has(x.label.toLowerCase()) && seen.add(x.label.toLowerCase())); saveSetup(); renderView(); toast(th.items.length + ' titres enregistrés.'); },
+ 'pack-add': d => { addPack(d.id); },
  'merge-bank': () => { const m = mergeBank(); m.touched.forEach(th => saveTheme(th)); renderView(); toast(m.added ? m.added + ' question' + (m.added > 1 ? 's ajoutées' : ' ajoutée') + '.' : 'Toutes les questions de départ sont déjà là.'); },
  'disc-filter': d => { UI.discFilter = d.id; renderView(); },
  'disc-del': d => { DISC = DISC.filter(x => x.id !== d.id); removeDiscDb(d.id); renderView(); },
@@ -2701,6 +2702,24 @@ document.addEventListener('change', e => {
 });
 
 /* ---------- Fichiers ---------- */
+/* Packs d'images prêts à l'emploi (servis par le serveur dans /packs) */
+let PACKS = null;
+function packsHTML() {
+ if (!window.LUDO_SERVER) return '<div class="card" style="gap:6px"><h3>Packs d\'images LVK Game</h3><span class="mut small">Drapeaux du monde, films en émojis, expressions en émojis… Disponibles sur la version en ligne (ludolive.onrender.com).</span></div>';
+ if (!PACKS) { PACKS = 'loading'; fetch('/packs/index.json').then(r => r.json()).then(j => { PACKS = j.packs || []; renderView(); }).catch(() => { PACKS = []; renderView(); }); }
+ if (PACKS === 'loading') return '<div class="card"><h3>Packs d\'images LVK Game</h3><span class="mut small">Chargement…</span></div>';
+ return '<div class="card" style="gap:10px"><h3>Packs d\'images LVK Game</h3><span class="mut small">Ajoute un thème complet en un clic. Les images sont ajoutées à ta bibliothèque (tu peux ensuite en supprimer ou corriger une réponse).</span><div class="list" style="gap:8px">' + PACKS.map(p => { const have = DISC.filter(d => d.pack === p.id).length; return '<div class="item" style="gap:12px"><img src="/packs/' + esc(p.items[0].file) + '" alt="" style="width:72px;height:48px;object-fit:cover;border-radius:8px"><span style="flex:1"><b>' + esc(p.name) + '</b><br><span class="mut small">' + p.items.length + ' images · catégorie « ' + esc(p.cat) + ' »' + (have ? ' · ' + have + ' déjà ajoutées' : '') + '</span></span><button type="button" class="btn' + (have ? ' ghost' : '') + '" data-act="pack-add" data-id="' + esc(p.id) + '"' + (UI.packBusy ? ' disabled' : '') + '>' + (UI.packBusy === p.id ? 'Ajout…' : have >= p.items.length ? 'Déjà ajouté' : have ? 'Compléter' : 'Ajouter') + '</button></div>'; }).join('') + '</div></div>';
+}
+async function addPack(id) {
+ const p = Array.isArray(PACKS) && PACKS.find(x => x.id === id); if (!p || UI.packBusy) return;
+ UI.packBusy = id; renderView(); let n = 0;
+ const have = new Set(DISC.filter(d => d.pack === id).map(d => d.answer));
+ for (const it of p.items) {
+  if (have.has(it.answer)) continue;
+  const item = { id: 'd' + uid(), cat: p.cat, answer: it.answer, img: '/packs/' + it.file, pack: id }; DISC.push(item); saveDisc(item); n++;
+ }
+ UI.packBusy = null; UI.discFilter = 'Tous'; renderView(); toast(n + ' image' + (n > 1 ? 's ajoutées' : ' ajoutée') + ' : ' + p.name + '.');
+}
 function readImage(file) {
  return new Promise((res, rej) => {
   const fr = new FileReader();
@@ -2900,7 +2919,7 @@ function tolFor(s) { const l = s.replace(/ /g, '').length; return l <= 4 ? 0 : l
 function guessOk(text, answer, cat) {
  const g = normAns(text), a = normAns(answer); if (!g || !a) return false;
  if (lev(g, a) <= tolFor(a) || lev(g.replace(/ /g, ''), a.replace(/ /g, '')) <= tolFor(a)) return true;
- const person = !['Film', 'Série TV', 'Autre'].includes(cat);
+ const person = ['Acteur / actrice', 'Chanteur / chanteuse', 'Politique', 'Personnalité'].includes(cat);
  if (person) { const w = a.split(' '); const last = w[w.length - 1]; if (w.length > 1 && last.length >= 4 && lev(g, last) <= tolFor(last)) return true; }
  return false;
 }
