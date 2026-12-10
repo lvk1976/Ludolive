@@ -18,6 +18,8 @@
  *   serveur → animateur : {t:'room', code, joinUrl, tvUrl}  {t:'joined', pid, name, team}
  *                         {t:'left', pid}  {t:'msg', pid, data}  {t:'screens', n}
  *   grand écran → serveur : {t:'watch', code}      serveur → grand écran : {t:'tv', data}
+ *   télécommande → serveur : {t:'remote', code, key}  {t:'rc', data}   animateur → serveur : {t:'rs', data}
+ *   serveur → télécommande : {t:'rok'}  {t:'rs', data}  {t:'hostgone'}   serveur → animateur : {t:'remotes', n}  {t:'rc', data}
  *   joueur → serveur    : {t:'join', code, pid, name, team}  {t:'up', data}
  *   serveur → joueur    : {t:'ok', pid}  {t:'data', data}  {t:'error', reason}
  *                         {t:'hostgone'}  {t:'hostback'}
@@ -162,11 +164,13 @@ function attach(c) {
           if (live(room.host) && room.host !== c) { room.host.onclose = () => {}; room.host.close(); }
           clearTimeout(room.timer); room.host = c;
         } else {
-          code = newCode(); room = { code, host: c, players: new Map(), screens: new Set(), timer: null }; rooms.set(code, room);
+          code = newCode(); room = { code, host: c, players: new Map(), screens: new Set(), remotes: new Set(), rkey: crypto.randomBytes(5).toString('hex'), timer: null }; rooms.set(code, room);
         }
         c.role = 'host'; c.room = room;
-        c.send({ t: 'room', code, joinUrl: PUBLIC_URL + '/?salle=' + code + '#joueur', tvUrl: PUBLIC_URL + '/?salle=' + code + '#projection' });
+        c.send({ t: 'room', code, joinUrl: PUBLIC_URL + '/?salle=' + code + '#joueur', tvUrl: PUBLIC_URL + '/?salle=' + code + '#projection', remoteUrl: PUBLIC_URL + '/?salle=' + code + '&cle=' + room.rkey + '#telecommande' });
         c.send({ t: 'screens', n: room.screens.size });
+        c.send({ t: 'remotes', n: room.remotes.size });
+        for (const r of room.remotes) if (live(r)) r.send({ t: 'hostback' });
         for (const [pid, p] of room.players) if (live(p.conn)) { c.send({ t: 'joined', pid, name: p.name, team: p.team }); p.conn.send({ t: 'hostback' }); }
         console.log('[salle ' + code + '] animateur connecté');
         break;
@@ -193,6 +197,20 @@ function attach(c) {
         if (live(room.host)) room.host.send({ t: 'screens', n: room.screens.size });
         break;
       }
+      case 'remote': {
+        const room = rooms.get(str(m.code, 8));
+        if (!room || str(m.key, 32) !== room.rkey) { c.send({ t: 'error', reason: room ? 'cle' : 'salle' }); return; }
+        c.role = 'remote'; c.room = room; room.remotes.add(c);
+        c.send({ t: 'rok' });
+        if (live(room.host)) room.host.send({ t: 'remotes', n: room.remotes.size }); else c.send({ t: 'hostgone' });
+        break;
+      }
+      case 'rc':
+        if (c.role === 'remote' && live(c.room.host)) c.room.host.send({ t: 'rc', data: m.data });
+        break;
+      case 'rs':
+        if (c.role === 'host') for (const r of c.room.remotes) if (live(r)) r.send({ t: 'rs', data: m.data });
+        break;
       case 'tv':
         if (c.role === 'host') for (const sc of c.room.screens) if (live(sc)) sc.send({ t: 'tv', data: m.data });
         break;
@@ -216,9 +234,11 @@ function attach(c) {
     if (c.role === 'host' && room.host === c) {
       room.host = null;
       for (const p of room.players.values()) if (live(p.conn)) p.conn.send({ t: 'hostgone' });
+      for (const r of room.remotes) if (live(r)) r.send({ t: 'hostgone' });
       room.timer = setTimeout(() => { rooms.delete(room.code); console.log('[salle ' + room.code + '] fermée'); }, ROOM_GRACE_MS);
       console.log('[salle ' + room.code + '] animateur déconnecté');
     }
+    if (c.role === 'remote') { room.remotes.delete(c); if (live(room.host)) room.host.send({ t: 'remotes', n: room.remotes.size }); }
     if (c.role === 'screen') { room.screens.delete(c); if (live(room.host)) room.host.send({ t: 'screens', n: room.screens.size }); }
     if (c.role === 'player') {
       const p = room.players.get(c.pid);
