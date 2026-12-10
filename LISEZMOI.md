@@ -1,4 +1,4 @@
-# LudoLive – mise en route
+# LVK Game – mise en route
 
 Le dossier contient deux fichiers :
 
@@ -24,11 +24,11 @@ Autre port : `node server.js 8080`.
 ## Animer depuis un iPad ou un iPhone
 
 1. Lance `node server.js` sur un ordinateur (il peut rester dans un coin).
-2. Sur l'iPad ou l'iPhone de l'animateur, ouvre l'adresse affichée par le serveur (`http://192.168.x.x:3000`). Dans Safari, « Partager › Sur l'écran d'accueil » ajoute LudoLive comme une application.
+2. Sur l'iPad ou l'iPhone de l'animateur, ouvre l'adresse affichée par le serveur (`http://192.168.x.x:3000`). Dans Safari, « Partager › Sur l'écran d'accueil » ajoute LVK Game comme une application.
 3. Touche « Double écran » : l'appli affiche l'adresse du grand écran (avec un QR code). Ouvre-la sur l'appareil branché à la TV (ordinateur, box, Smart TV avec navigateur). Le grand écran suit l'iPad en direct.
 
 ## Déroulé conseillé d'une soirée (PC + écran HDMI)
-1. Lance `node server.js`, ouvre LudoLive sur le PC, clique **Double écran** : le 2ᵉ écran affiche « Bienvenue ! » et le QR code.
+1. Lance `node server.js`, ouvre LVK Game sur le PC, clique **Double écran** : le 2ᵉ écran affiche « Bienvenue ! » et le QR code.
 2. Les invités scannent : leur prénom apparaît sur l'accueil. Ils restent connectés pour tous les jeux.
 3. Choisis un jeu (Quiz, Blind test, Bingo, Découverte) puis **Lancer**.
 
