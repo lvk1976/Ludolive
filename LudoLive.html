@@ -1910,7 +1910,8 @@ function prepItem(idx) {
  Object.values(PLAYERS).forEach(p => { p.lastResult = null; });
  const r = curRound(); if (r && r.type === 'quiz') { L.total = r.time; L.t = r.time; }
 }
-function goItem(idx) { if (needsAnnounce(idx)) { prepItem(idx); L.phase = 'announce'; sendYouAll(); update(); } else startItem(idx); }
+function goItem(idx) {
+ if (idx === L.freezeAt && !L.freezeDone && modeQR() && onlinePlayers().length >= 2 && !(L.blocked || []).length) { blockBegin(idx); return; } if (needsAnnounce(idx)) { prepItem(idx); L.phase = 'announce'; sendYouAll(); update(); } else startItem(idx); }
 function startCountdown() { L.phase = 'countdown'; L.cdT = 3; beep(); update(); }
 function speedJudge(ok) {
  const pid = L.sbuzz, it = curItem(); if (!pid || !it) return;
@@ -1926,8 +1927,9 @@ function blockStart() {
  const next = L.phase === 'intro' ? 0 : L.ii + 1;
  if (next >= L.items.length) { toast('Pas de question suivante dans cette manche.'); return; }
  if (onlinePlayers().length < 2) { toast('Il faut au moins 2 joueurs connectés.'); return; }
- stopAudio(); L.blockPrev = L.phase; L.blockNext = next; L.blockVotes = {}; L.blockT = 15; L.phase = 'block'; sendYouAll(); update();
+ blockBegin(next);
 }
+function blockBegin(next) { L.freezeDone = true; stopAudio(); L.blockPrev = L.phase; L.blockNext = next; L.blockVotes = {}; L.blockT = 15; L.phase = 'block'; sendYouAll(); update(); }
 function blockValidate() {
  if (L.phase !== 'block') return;
  const by = {}; Object.keys(L.blockVotes || {}).forEach(v => { const t = L.blockVotes[v]; if (PLAYERS[t]) (by[t] = by[t] || []).push(PLAYERS[v] ? PLAYERS[v].name : '?'); });
@@ -1954,7 +1956,7 @@ function buildItems(r) {
 function startRound(i) {
  if (!RL()[i]) return;
  stopAudio();
- L.ri = i; L.items = buildItems(RL()[i]); if (RL()[i].type === 'quiz') markSeen(L.items); L.ii = -1; L.phase = 'intro'; L.buzz = null; L.locked = []; L.shown = false; L.answers = {}; L.buzzBy = null;
+ L.ri = i; L.items = buildItems(RL()[i]); if (RL()[i].type === 'quiz') markSeen(L.items); L.freezeDone = false; L.freezeAt = (SETUP.settings.freezeAuto !== false && ['quiz', 'blind', 'mosaic'].includes(RL()[i].type) && L.items.length >= 3) ? 1 + Math.floor(Math.random() * (L.items.length - 2)) : -1; L.ii = -1; L.phase = 'intro'; L.buzz = null; L.locked = []; L.shown = false; L.answers = {}; L.buzzBy = null;
  L.cards = {}; L.bingo = null; L.stamp = Date.now(); L.blocked = []; L.blockBy = {};
  Object.values(PLAYERS).forEach(p => { p.base = p.score; p.qs = null; }); SETUP.teams.forEach(t => { t.base = t.score; }); L.qn = 0;
  Object.values(PLAYERS).forEach(p => { p.lastResult = null; p.claimMsg = null; });
@@ -2554,7 +2556,7 @@ function salleView() {
   '<div class="card" style="flex:1 1 360px"><h3>Buzzers physiques</h3><span class="mut small">Compatible avec les buzzers USB qui envoient une touche du clavier et avec ceux reconnus comme manette de jeu. Appuie sur un buzzer : la ligne de l\'équipe s\'allume. Pour l\'associer à une équipe, clique sur « Changer » puis appuie sur le buzzer.</span><div class="list">' +
   SETUP.teams.map(t => '<div class="item" data-buzzrow="' + t.id + '"><span class="dot" style="background:' + esc(t.color) + '"></span><span style="flex:1;font-weight:600">' + esc(t.name) + '</span>' + (UI.assigning === t.id ? '<span class="warn">Appuie sur le buzzer… (Échap pour annuler)</span>' : '<span class="keycap">' + esc(keyLabel(t.key)) + '</span><button type="button" class="btn ghost" data-act="assign" data-id="' + t.id + '">Changer</button>') + '</div>').join('') +
   '</div>' + padsHTML() + '<span class="mut small">Sans buzzers, clique sur « Buzz » à côté de l\'équipe dans l\'écran « Animer en direct ».</span></div>' +
-  '<div class="card" style="flex:1 1 280px"><h3>Options</h3><label class="btns" style="flex-wrap:nowrap"><input type="checkbox" data-f="set.autoReveal"' + (SETUP.settings.autoReveal ? ' checked' : '') + '>Afficher la bonne réponse quand le temps est écoulé</label><label class="btns" style="flex-wrap:nowrap"><input type="checkbox" data-f="set.sound"' + (SETUP.settings.sound ? ' checked' : '') + '>Son du buzzer</label><label class="btns" style="flex-wrap:nowrap"><input type="checkbox" data-f="set.doubleLast"' + (SETUP.settings.doubleLast !== false ? ' checked' : '') + '>Points doublés sur la dernière question (avec annonce animée)</label><span class="mut small">Le son (buzzer et blind test) sort de l\'ordinateur de l\'animateur : choisis la TV comme sortie audio si tu veux le son dans la salle.</span></div></div></div>';
+  '<div class="card" style="flex:1 1 280px"><h3>Options</h3><label class="btns" style="flex-wrap:nowrap"><input type="checkbox" data-f="set.autoReveal"' + (SETUP.settings.autoReveal ? ' checked' : '') + '>Afficher la bonne réponse quand le temps est écoulé</label><label class="btns" style="flex-wrap:nowrap"><input type="checkbox" data-f="set.sound"' + (SETUP.settings.sound ? ' checked' : '') + '>Son du buzzer</label><label class="btns" style="flex-wrap:nowrap"><input type="checkbox" data-f="set.doubleLast"' + (SETUP.settings.doubleLast !== false ? ' checked' : '') + '>Points doublés sur la dernière question (avec annonce animée)</label><label class="btns" style="flex-wrap:nowrap"><input type="checkbox" data-f="set.freezeAuto"' + (SETUP.settings.freezeAuto !== false ? ' checked' : '') + '>❄️ Question Freeze : une fois par session, avant une question tirée au hasard, les joueurs gèlent un adversaire</label><span class="mut small">Le son (buzzer et blind test) sort de l\'ordinateur de l\'animateur : choisis la TV comme sortie audio si tu veux le son dans la salle.</span></div></div></div>';
 }
 
 /* ---------- Animer en direct ---------- */
@@ -2571,6 +2573,7 @@ function nextCardHTML(i, label) {
  const tags = [];
  if (ki) tags.push('<span class="ntag k-' + kind + '">' + ki[0] + ' ' + esc(ki[1]) + '</span>'); else if (r.type === 'quiz') tags.push('<span class="ntag">🔤 Choix classique</span>');
  if (isDoubleIdx(i)) tags.push('<span class="ntag dbl">×2 Points doublés</span>');
+ if (i === L.freezeAt && !L.freezeDone && modeQR()) tags.push('<span class="ntag" style="background:#123A4A;color:#7FE7FF">❄️ Question Freeze juste avant (au hasard)</span>');
  if (needsAnnounce(i)) tags.push('<span class="ntag">📣 Annonce animée avant</span>');
  const txt = r.type === 'quiz' ? it.q : r.type === 'mosaic' ? it.answer : (it.title || '') + ' – ' + (it.artist || '');
  return '<div class="nextc"><span class="kicker" style="color:var(--mosaic)">' + (label || 'À suivre') + ' · ' + unitOf(r) + ' ' + (i + 1) + ' / ' + L.items.length + '</span><div class="btns" style="gap:6px">' + tags.join('') + '</div><span style="font-weight:600">' + esc(txt) + '</span></div>';
@@ -2839,6 +2842,7 @@ function setField(el, committed) {
   case 'pl.artist': { const p = PLAYLIST.find(x => x.id === id); if (p) { p.artist = v; audioPut(p); } break; }
   case 'set.autoReveal': SETUP.settings.autoReveal = !!v; saveSetup(); break;
   case 'set.doubleLast': SETUP.settings.doubleLast = !!v; saveSetup(); break;
+  case 'set.freezeAuto': SETUP.settings.freezeAuto = !!v; saveSetup(); break;
   case 'set.sound': SETUP.settings.sound = !!v; saveSetup(); break;
   case 'serverUrl': SETUP.serverUrl = String(v).trim(); saveSetup(); break;
   case 'player.team': { const p = PLAYERS[id]; if (p && team(v)) { p.team = v; sendYou(id); playersChanged(); } break; }
