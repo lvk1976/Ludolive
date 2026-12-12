@@ -319,6 +319,79 @@ input[type=checkbox],input[type=radio]{width:20px;height:20px;accent-color:var(-
 .sm-vote{position:relative;overflow:hidden;min-height:56px;width:100%;border-radius:16px;border:2px solid rgba(255,255,255,.15);background:#0D2350;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 16px;font:800 18px Montserrat,sans-serif;cursor:pointer}
 .sm-vote i{position:absolute;left:0;top:0;bottom:0;background:rgba(79,195,247,.22);transition:width .6s}.sm-vote span,.sm-vote b{position:relative}.sm-vote.on{border-color:#FFC93C}.sm-vote.on i{background:rgba(255,201,60,.25)}.sm-vote.on b{color:#FFC93C}
 .sm-win-ph{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;padding:26px 12px;border-radius:24px;background:radial-gradient(circle at 50% 0,rgba(255,201,60,.35),transparent 70%)}.sm-win-ph b{font:italic 900 30px Montserrat,sans-serif;color:#FFC93C}.sm-flag{font-size:84px;animation:smup 1s ease-out}
+/* ===== Ambiances ===== */
+html[data-mode=festif]{--bg:#12052B;--bg2:#0E0424;--card:#26105A;--line:#5B2BB8;--sel:#35137E;--mut:#DCCBFF;--quiz:#FFC83D;--accent:#FF2FB9}
+html[data-mode=festif] body{background:radial-gradient(1.5px 1.5px at 12% 18%,rgba(255,255,255,.7),transparent),radial-gradient(1.5px 1.5px at 72% 12%,rgba(255,255,255,.6),transparent),radial-gradient(2px 2px at 40% 70%,rgba(255,255,255,.4),transparent),radial-gradient(900px 600px at 8% -12%,rgba(255,47,185,.42),transparent),radial-gradient(900px 600px at 95% -12%,rgba(0,179,255,.28),transparent),radial-gradient(700px 500px at 50% 110%,rgba(139,61,255,.35),transparent),linear-gradient(180deg,#1C0742 0%,#12052B 60%,#0B0320 100%);background-attachment:fixed}
+html[data-mode=festif] .top{background:rgba(18,5,43,.85)}
+html[data-mode=festif] .stage{background:conic-gradient(from 200deg at 18% -10%,transparent 0deg,rgba(255,47,185,.22) 8deg,transparent 18deg,transparent 40deg,rgba(0,179,255,.16) 48deg,transparent 58deg),conic-gradient(from 130deg at 82% -10%,transparent 0deg,rgba(139,61,255,.25) 10deg,transparent 20deg,transparent 42deg,rgba(255,200,61,.14) 50deg,transparent 60deg),radial-gradient(900px 500px at 50% 115%,rgba(255,47,185,.28),transparent),linear-gradient(180deg,#22084F 0%,#14052F 60%,#0B0320 100%)}
+html[data-mode=famille]{--bg:#0E2F3A;--bg2:#0B2530;--card:#17505E;--line:#2E8090;--sel:#1F6474;--mut:#D2F0EC;--quiz:#FFB347;--accent:#FF9F1C}
+html[data-mode=famille] body{background:radial-gradient(1000px 650px at 0% -15%,rgba(255,138,61,.5),transparent),radial-gradient(900px 600px at 100% -10%,rgba(255,94,126,.28),transparent),radial-gradient(800px 600px at 50% 120%,rgba(34,211,197,.3),transparent),linear-gradient(180deg,#154A58 0%,#0E2F3A 60%,#0A2430 100%);background-attachment:fixed;font-family:Nunito,system-ui,sans-serif}
+html[data-mode=famille] .top{background:rgba(14,47,58,.85)}
+html[data-mode=famille] .tile{border:5px solid #fff;border-radius:30px;box-shadow:0 16px 30px rgba(0,0,0,.35)}
+html[data-mode=famille] .card{border-radius:24px}
+html[data-mode=famille] .stage{background:radial-gradient(1100px 600px at 50% -25%,rgba(255,179,71,.6),transparent),radial-gradient(700px 500px at 0% 100%,rgba(255,94,126,.32),transparent),radial-gradient(700px 500px at 100% 100%,rgba(34,211,197,.32),transparent),linear-gradient(180deg,#1C5A6B 0%,#123E4B 55%,#0B2733 100%)}
+html[data-mode=famille] .s-title,html[data-mode=famille] .s-q,html[data-mode=famille] .s-ans{font-family:Fredoka,sans-serif}
+html[data-mode=famille] .s-ans{border:4px solid rgba(255,255,255,.9)}
+html[data-mode=entreprise]{--bg:#061233;--bg2:#040C26;--card:#0C1D4A;--line:#23407F;--sel:#14295E;--mut:#B8C4E0;--quiz:#E3C27A;--gold:#E3C27A;--accent:#E3C27A}
+html[data-mode=entreprise] body{background:radial-gradient(900px 500px at 50% -20%,rgba(227,194,122,.22),transparent),radial-gradient(700px 500px at 0% 0%,rgba(42,75,155,.4),transparent),linear-gradient(180deg,#0B1D4D 0%,#061233 55%,#040C26 100%);background-attachment:fixed;font-family:Montserrat,Nunito,system-ui,sans-serif}
+html[data-mode=entreprise] .top{background:rgba(6,18,51,.88);border-bottom-color:rgba(227,194,122,.35)}
+html[data-mode=entreprise] .tile{background:linear-gradient(180deg,rgba(14,30,74,.95),rgba(6,16,46,.95))!important;color:#fff!important;border:1.5px solid rgba(227,194,122,.75);box-shadow:0 10px 26px rgba(0,0,0,.45),0 0 18px rgba(227,194,122,.12)}
+html[data-mode=entreprise] .tile-n{font-family:Montserrat,sans-serif;font-weight:900;text-transform:uppercase;letter-spacing:.04em;font-size:19px}
+html[data-mode=entreprise] .tile-d{color:#E3C27A}
+html[data-mode=entreprise] .tile-ic{background:rgba(227,194,122,.15)}.tile-ic svg{stroke:currentColor}
+html[data-mode=entreprise] .stage{background:conic-gradient(from 205deg at 20% -12%,transparent 0deg,rgba(227,194,122,.13) 7deg,transparent 15deg),conic-gradient(from 140deg at 80% -12%,transparent 0deg,rgba(227,194,122,.13) 7deg,transparent 15deg),radial-gradient(900px 500px at 50% -20%,rgba(227,194,122,.2),transparent),linear-gradient(180deg,#0B1D4D 0%,#061233 60%,#030A22 100%);font-family:Montserrat,Nunito,sans-serif}
+html[data-mode=entreprise] .s-title,html[data-mode=entreprise] .s-q{font-family:Montserrat,sans-serif;font-weight:900}
+html[data-mode=entreprise] .s-ans{font-family:Montserrat,sans-serif;border:2px solid rgba(255,255,255,.5)}
+html[data-mode=entreprise] .s-badge{border:1.5px solid #E3C27A}
+.mode-chip{font-weight:800}
+html[data-mode=festif] .mode-chip{border-color:#FF2FB9;color:#FF7FD6}html[data-mode=famille] .mode-chip{border-color:#FFB347;color:#FFD08A}html[data-mode=entreprise] .mode-chip{border-color:#E3C27A;color:#E3C27A}
+.mode-ban{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:center}
+.mode-ban span{font:italic 900 22px Montserrat,Fredoka,sans-serif;letter-spacing:.02em;padding:6px 22px;border-radius:12px;border:2px solid var(--accent,#FFC83D);background:rgba(0,0,0,.25);box-shadow:0 0 18px color-mix(in srgb,var(--accent,#FFC83D) 45%,transparent)}
+.mode-ban b{color:var(--accent,#FFC83D)}
+.home-q{font:italic 800 20px Montserrat,Fredoka,sans-serif!important;color:var(--txt)!important}
+.tile{overflow:hidden}
+.tile-art{position:absolute;right:-6px;top:-8px;font-size:96px;line-height:1;opacity:.9;filter:drop-shadow(0 8px 14px rgba(0,0,0,.35));transform:rotate(8deg);pointer-events:none;transition:transform .25s}
+.tile:hover .tile-art{transform:rotate(0) scale(1.08)}
+.tile .tile-n,.tile .tile-d,.tile .tile-ic{position:relative}
+html[data-mode=festif] .tile{border:3px solid var(--c);box-shadow:0 0 22px color-mix(in srgb,var(--c) 60%,transparent),0 14px 30px rgba(0,0,0,.45)}
+/* écran de choix */
+body.modepick .top{display:none}
+.mv{position:relative;min-height:100vh;box-sizing:border-box;padding:26px 24px 40px;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;background:conic-gradient(from 200deg at 15% -10%,transparent 0deg,rgba(80,140,255,.2) 8deg,transparent 16deg,transparent 30deg,rgba(255,201,60,.16) 36deg,transparent 44deg),conic-gradient(from 130deg at 85% -10%,transparent 0deg,rgba(255,201,60,.16) 8deg,transparent 16deg,transparent 30deg,rgba(80,140,255,.2) 36deg,transparent 44deg),radial-gradient(1200px 500px at 50% 110%,rgba(40,90,220,.35),transparent),linear-gradient(180deg,#071233 0%,#0B1A4A 55%,#050A1E 100%)}
+.mv-logo{font-size:56px;letter-spacing:-1.5px;margin-top:6px}.mv-logo .lg-mark{filter:drop-shadow(0 0 18px rgba(255,201,60,.6))}
+.mv-t{font:italic 900 38px/1.1 Montserrat,Fredoka,sans-serif;margin:4px 0 0;text-shadow:0 4px 12px rgba(0,0,0,.6)}
+.mv-s{margin:0;max-width:720px;color:#C9D6F2;font-size:16px}
+.mv-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px;width:min(1240px,100%);margin-top:14px}
+.mc{position:relative;display:flex;flex-direction:column;align-items:stretch;padding:0 0 20px;border-radius:26px;overflow:hidden;background:#0A0F24;color:#fff;cursor:pointer;text-align:center;font-family:Montserrat,Fredoka,sans-serif;border:4px solid var(--k1);box-shadow:0 0 28px color-mix(in srgb,var(--k1) 70%,transparent);transition:transform .2s}
+.mc:hover{transform:translateY(-6px)}.mc.on{outline:3px solid #fff;outline-offset:4px}
+.mc-festif{--k1:#FF2FB9;--k2:#8B3DFF}.mc-famille{--k1:#FF9F1C;--k2:#22D3C5}.mc-entreprise{--k1:#E3C27A;--k2:#2A4B9B;border-width:2px;box-shadow:0 0 18px rgba(227,194,122,.35)}
+.mc-art{position:relative;height:250px;overflow:hidden}
+.mc-art span{position:absolute;line-height:1;filter:drop-shadow(0 10px 16px rgba(0,0,0,.45))}
+.a-festif{background:conic-gradient(from 160deg at 50% -10%,transparent 0deg,rgba(255,255,255,.18) 6deg,transparent 12deg,transparent 24deg,rgba(255,47,185,.35) 30deg,transparent 36deg),radial-gradient(circle at 50% 20%,#FF2FB9 0%,#8B3DFF 45%,#1A0640 100%)}
+.a-festif .mc-e1{font-size:92px;left:50%;top:14px;transform:translateX(-50%);animation:mcspin 6s linear infinite}.a-festif .mc-e2{font-size:76px;left:8%;bottom:-6px}.a-festif .mc-e3{font-size:64px;left:50%;bottom:20px;transform:translateX(-50%)}.a-festif .mc-e4{font-size:76px;right:8%;bottom:-6px;transform:scaleX(-1)}
+.mc-conf{position:absolute;inset:0;background:radial-gradient(4px 4px at 15% 30%,#FFC83D,transparent),radial-gradient(4px 4px at 80% 25%,#36D6FF,transparent),radial-gradient(5px 5px at 30% 60%,#fff,transparent),radial-gradient(4px 4px at 70% 55%,#FFC83D,transparent),radial-gradient(4px 4px at 55% 35%,#3EE6B0,transparent),radial-gradient(5px 5px at 90% 70%,#fff,transparent),radial-gradient(4px 4px at 10% 75%,#36D6FF,transparent);animation:mcconf 3s linear infinite}
+@keyframes mcspin{50%{transform:translateX(-50%) rotate(18deg)}}@keyframes mcconf{to{background-position:0 250px}}
+.a-famille{background:radial-gradient(circle at 75% 25%,rgba(255,255,255,.35),transparent 40%),linear-gradient(160deg,#FFB347 0%,#FF7A90 50%,#1F8A8A 100%)}
+.a-famille .mc-e1{font-size:110px;right:10%;top:16px}.a-famille .mc-e2{font-size:96px;left:8%;bottom:10px}.a-famille .mc-e3{font-size:70px;right:14%;bottom:8px}.a-famille .mc-e4{font-size:46px;left:16%;top:22px;animation:mcbob 2.4s ease-in-out infinite}
+@keyframes mcbob{50%{transform:translateY(-10px) rotate(-12deg)}}
+.a-entreprise{background:conic-gradient(from 180deg at 50% -20%,transparent 0deg,rgba(227,194,122,.28) 8deg,transparent 16deg),linear-gradient(180deg,#132B6B 0%,#0B1D4D 60%,#061233 100%)}
+.a-entreprise::after{content:'';position:absolute;left:0;right:0;bottom:0;height:90px;background:linear-gradient(0deg,#061233,transparent),repeating-linear-gradient(90deg,rgba(227,194,122,.35) 0 18px,transparent 18px 34px);-webkit-mask:linear-gradient(0deg,#000 30%,transparent);mask:linear-gradient(0deg,#000 30%,transparent);opacity:.6}
+.a-entreprise .mc-e1{font-size:84px;left:12%;top:40px;transform:rotate(-12deg)}.a-entreprise .mc-e2{font-size:104px;left:50%;top:26px;transform:translateX(-50%);filter:drop-shadow(0 0 22px rgba(227,194,122,.7))}.a-entreprise .mc-e3{font-size:60px;right:12%;bottom:24px}.a-entreprise .mc-e4{font-size:84px;right:12%;top:40px;transform:scaleX(-1) rotate(-12deg)}
+.mc-tag{position:absolute;left:14px;top:14px;font:700 12px Montserrat,sans-serif;background:rgba(0,0,0,.55);border:1px solid var(--k1);border-radius:999px;padding:5px 12px;color:#fff;z-index:2}
+.mc-ban{margin:-30px 14px 0;position:relative;z-index:2;padding:12px 10px;clip-path:polygon(4% 0,96% 0,100% 100%,0 100%);background:linear-gradient(180deg,#0B1230,#141C45);border-top:3px solid var(--k1);font:italic 900 30px Montserrat,sans-serif;display:flex;align-items:center;justify-content:center;gap:12px}
+.mc-ban i{font-style:normal;color:var(--k1);font-size:30px;text-shadow:0 0 12px var(--k1)}.mc-ban b{background:linear-gradient(90deg,var(--k1),var(--k2));-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:900}
+.mc-entreprise .mc-ban b{background:linear-gradient(90deg,#E3C27A,#FFF1C9);-webkit-background-clip:text;background-clip:text}
+.mc-d{margin:14px 20px 0;font:600 16px/1.4 Montserrat,sans-serif;color:#E9EDF7}
+.mc-kw{margin:10px 20px 0;font:italic 800 17px Montserrat,sans-serif;color:var(--k1)}
+.mc-btn{margin:16px auto 0;padding:10px 26px;border-radius:999px;background:linear-gradient(90deg,var(--k1),var(--k2));font:italic 800 15px Montserrat,sans-serif;color:#fff}
+.mc-entreprise .mc-btn{background:transparent;border:1.5px solid #E3C27A;color:#E3C27A}
+.mv-go{margin-top:18px;padding:8px 40px;border-radius:999px;border:2.5px solid #FFC93C;box-shadow:0 0 16px rgba(255,201,60,.6);font:italic 800 22px Montserrat,sans-serif;background:#0B1230}
+@media (max-width:900px){.mv-cards{grid-template-columns:1fr;max-width:460px}.mv-t{font-size:28px}.mc-art{height:200px}}
+body.modepick main{padding:0!important;max-width:none!important;margin:0!important}
+html[data-mode=famille] .s-banner,html[data-mode=famille] .s-strip div{background:#17505E;border-color:#2E8090}
+html[data-mode=famille] .s-meta{color:#D2F0EC}
+html[data-mode=entreprise] .s-banner,html[data-mode=entreprise] .s-strip div{background:#0C1D4A;border-color:rgba(227,194,122,.55)}
+html[data-mode=entreprise] .s-meta{color:#B8C4E0}
+html[data-mode=festif] .s-banner,html[data-mode=festif] .s-strip div{background:#26105A;border-color:#FF2FB9}
 .ctl-sticky{position:sticky;top:72px;z-index:4;box-shadow:0 10px 30px rgba(0,0,0,.35);border-color:var(--sel)}
 .s-kind{display:flex;align-items:center;gap:16px;border-radius:20px;padding:12px 22px;font-size:26px;background:#3B2795;animation:kindin .5s ease-out}@keyframes kindin{from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:none}}.s-kind span{font-size:40px}.s-kind b{font-size:30px}.s-kind i{font-style:normal;color:#D2C7F8}.s-kind.k-speed{background:#3A2A10;color:#FFD23F}.s-kind.k-multi{background:#13324A;color:#44E0F2}.s-kind.k-number{background:#2D1F45;color:#B79CFF}.s-kind.k-text{background:#3A1730;color:#FF6B9A}
 .s-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;width:1440px}.s-stat{background:#2B1A72;border-radius:26px;padding:26px 28px;display:flex;flex-direction:column;gap:8px;text-align:left;animation:efpop .6s ease-out both}.s-stat .ic{font-size:52px;line-height:1}.s-stat .lb{font-size:22px;color:#D2C7F8;font-weight:600}.s-stat .who{font-size:38px;font-weight:800}.s-stat .vl{font-size:28px;color:#FFD23F;font-weight:700}
@@ -2481,7 +2554,7 @@ function tvState() {
  const r = curRound(), it = curItem();
  let screen = ['announce', 'countdown', 'block', 'powers'].includes(L.phase) ? L.phase : L.phase === 'stats' ? 'stats' : L.phase === 'lobby' ? 'lobby' : L.phase === 'intro' ? 'intro' : L.phase === 'scores' ? 'scores' : L.phase === 'end' ? 'end' : L.phase === 'board' ? 'board' : 'item';
  const st = {
-  screen, phase: L.phase, gameName: SETUP.gameName, okShow: !useTeams() && RL().some(x => x.type !== 'bingo') && !!curRound() && curRound().type !== 'bingo', stats: L.phase === 'stats' ? statsData() : null,
+  screen, amb: curMode(), phase: L.phase, gameName: SETUP.gameName, okShow: !useTeams() && RL().some(x => x.type !== 'bingo') && !!curRound() && curRound().type !== 'bingo', stats: L.phase === 'stats' ? statsData() : null,
   teams: SETUP.teams.map(t => ({ id: t.id, name: t.name, color: t.color, score: t.score })),
   round: r ? { type: r.type, title: roundTitle(r), idx: L.ri, count: RL().length } : null,
   ii: L.ii, n: L.items.length, t: Math.ceil(L.t), total: L.total, shown: L.shown, paused: L.paused,
@@ -2652,6 +2725,7 @@ function stageHTML(st, imgOf) {
  return '';
 }
 function paintStage(stage, st, imgOf) {
+ if (st && st.amb && (isTV || isPlayer)) applyMode(st.amb);
  let ef = stage.querySelector(':scope > .ef'), sc = stage.querySelector(':scope > .stgc');
  if (!sc) { stage.innerHTML = ''; ef = document.createElement('div'); ef.className = 'ef'; sc = document.createElement('div'); sc.className = 'stgc'; stage.appendChild(ef); stage.appendChild(sc); }
  let html = stageHTML(st, imgOf);
@@ -2791,12 +2865,14 @@ const ICON = {
 };
 function renderApp() {
  if (isTV || isPlayer) return;
+ applyMode(curMode());
  document.body.classList.toggle('cockpit', UI.tab === 'live');
+ document.body.classList.toggle('modepick', UI.tab === 'mode');
  const [sc, stx] = statusInfo();
  const tab = (id, label, extra) => '<button type="button" class="tab' + (UI.tab === id || (id === 'home' && (UI.tab === 'pick' || UI.tab === 'qprep')) ? ' on' : '') + (extra || '') + '" data-act="tab" data-id="' + id + '">' + label + '</button>';
  $('#app').innerHTML =
   '<header class="top"><button type="button" class="logo" data-act="tab" data-id="home" style="background:none;border:0;color:inherit;cursor:pointer;padding:0">' + logoHTML() + '</button><nav class="tabs" aria-label="Sections">' + tab('home', 'Accueil') + tab('event', 'Programmer une soirée') + tab('questions', 'Bibliothèque') + tab('salle', 'Salle & buzzers') + tab('dj', '🎧 DJ') + tab('reports', 'Rapports') + (L.phase !== 'lobby' || UI.tab === 'live' ? tab('live', 'En direct', ' tab-live') : '') + '</nav>' +
-  '<div class="btns"><button type="button" class="btn" id="dualbtn" data-act="open-proj">' + ICON.screens + ' Double écran</button><span id="dbstatus" class="status ' + sc + '">' + stx + '</span><span id="projstatus" class="status"></span></div></header>' +
+  '<div class="btns"><button type="button" class="chip mode-chip" data-act="tab" data-id="mode" title="Changer d’ambiance">' + MODES[curMode()].ic + ' ' + MODES[curMode()].name + '</button><button type="button" class="btn" id="dualbtn" data-act="open-proj">' + ICON.screens + ' Double écran</button><span id="dbstatus" class="status ' + sc + '">' + stx + '</span><span id="projstatus" class="status"></span></div></header>' +
   '<main id="view"></main>' +
   (UI.dualHelp ? dualHelpHTML() : '') +
   (UI.overlay ? '<div class="overlay" data-stage><button type="button" class="btn ghost exit" data-act="overlay-close">Quitter (Échap)</button></div>' : '');
@@ -2804,7 +2880,8 @@ function renderApp() {
 }
 function renderView() {
  const v = $('#view'); if (!v) return;
- if (UI.tab === 'home') v.innerHTML = homeView();
+ if (UI.tab === 'mode') v.innerHTML = modeView();
+ else if (UI.tab === 'home') v.innerHTML = homeView();
  else if (UI.tab === 'pick') v.innerHTML = pickView();
  else if (UI.tab === 'qprep') v.innerHTML = qprepView();
  else if (UI.tab === 'prep') v.innerHTML = prepView();
@@ -3514,7 +3591,7 @@ function onPlayerMsg(pid, d) {
 /* ---------- Ce qu'on envoie aux téléphones ---------- */
 function pState() {
  const r = curRound(), it = curItem();
- const st = { type: 'state', gameName: SETUP.gameName, title: sessionTitle(), teamsOn: useTeams(), mode: modeQR() ? 'qr' : 'buzzers', phase: L.phase,
+ const st = { type: 'state', amb: curMode(), gameName: SETUP.gameName, title: sessionTitle(), teamsOn: useTeams(), mode: modeQR() ? 'qr' : 'buzzers', phase: L.phase,
   teams: SETUP.teams.map(t => ({ id: t.id, name: t.name, color: t.color })),
   round: r ? { type: r.type, idx: L.ri, count: RL().length, title: roundTitle(r), id: r.id } : null, screen: 'watch' };
  if (L.phase === 'announce' || L.phase === 'countdown') { st.screen = 'announce'; st.ann = annData(); st.cd = L.phase === 'countdown' ? Math.max(1, Math.ceil(L.cdT)) : 0; }
@@ -4043,7 +4120,7 @@ function onPlayerStatus(s, reason) {
 function onPlayerData(d) {
  if (!d || typeof d !== 'object') return;
  if (d.type === 'rejoin') { if (PL.joined && PL.net) PL.net.join(PL.name, PL.team); return; }
- if (d.type === 'state') PL.st = d;
+ if (d.type === 'state') { PL.st = d; if (d.amb) applyMode(d.amb); }
  if (d.type === 'you') { PL.you = d; PL.team = d.team || PL.team; PL.joined = true; PL.pending = false; PL.error = ''; }
  renderPlayer();
 }
@@ -4308,9 +4385,30 @@ function roundReady(r) {
 }
 
 /* ---------- Écrans ---------- */
+/* ---------- Ambiances : Festif / Famille / Entreprise ---------- */
+const MODES = {
+ festif: { name: 'Festif', ic: '★', for: 'Anniversaires · soirées · bars', d: 'Un quiz rythmé et décalé pour une soirée qui déménage.', kw: 'Musique • Fun • Équipes', ans: ['#FFC83D', '#FF4FC8', '#36D6FF', '#B98CFF', '#3EE6B0', '#FF9F45'], art: ['🪩', '🙌', '🎉', '🙌'] },
+ famille: { name: 'Famille', ic: '♥', for: 'Maison · amis · fêtes de famille', d: 'Des jeux accessibles de 7 à 77 ans, à la maison ou entre amis.', kw: 'Rire • Partage • Tous âges', ans: ['#FFB347', '#FF7A90', '#4FD1E8', '#7ED957', '#B79CFF', '#FFD93D'], art: ['📺', '👨‍👩‍👧‍👦', '🍿', '🎲'] },
+ entreprise: { name: 'Entreprise', ic: '◆', for: 'Séminaires · clients · afterworks', d: 'L’esprit jeu télé, en version chic, aux couleurs de votre client.', kw: 'Cohésion • Élégance • Suspense', ans: ['#E3C27A', '#9DB8FF', '#7FDCCB', '#D2C2FF', '#FFD8A8', '#F5A3B5'], art: ['🥂', '🏆', '💼', '🥂'] }
+};
+const FAM_ART = { quiz: '💡', blind: '🎤', bingo: '🎱', mosaic: '🖼️', crazy: '⚡', sommet: '🏔️', vtep: '🎁' };
+function curMode() { const m = SETUP.settings && SETUP.settings.mode; return MODES[m] ? m : 'festif'; }
+function applyMode(m) {
+ if (!MODES[m]) m = 'festif';
+ if (document.documentElement.dataset.mode !== m) document.documentElement.dataset.mode = m;
+ const a = MODES[m].ans; for (let i = 0; i < a.length; i++) ANS_COLORS[i] = a[i];
+}
+function modeArtHTML(k) { const a = MODES[k].art; return '<div class="mc-art a-' + k + '"><span class="mc-e1">' + a[0] + '</span><span class="mc-e2">' + a[1] + '</span><span class="mc-e3">' + a[2] + '</span><span class="mc-e4">' + a[3] + '</span>' + (k === 'festif' ? '<i class="mc-conf"></i>' : '') + '</div>'; }
+function modeView() {
+ const cur = SETUP.settings.mode;
+ return '<div class="mv"><div class="mv-logo">' + logoHTML() + '</div><h1 class="mv-t">Choisissez l’ambiance de votre soirée</h1><p class="mv-s">Mêmes jeux, même simplicité : seul l’habillage change (grand écran, téléphones, console). Vous pourrez en changer à tout moment.</p><div class="mv-cards">' +
+  Object.keys(MODES).map(k => { const M = MODES[k]; return '<button type="button" class="mc mc-' + k + (cur === k ? ' on' : '') + '" data-act="set-mode" data-id="' + k + '">' + modeArtHTML(k) + '<span class="mc-tag">' + esc(M.for) + '</span><span class="mc-ban"><i>' + M.ic + '</i>MODE <b>' + M.name.toUpperCase() + '</b></span><span class="mc-d">' + esc(M.d) + '</span><span class="mc-kw">' + esc(M.kw) + '</span><span class="mc-btn">' + (cur === k ? '✓ Ambiance actuelle' : 'Choisir ce mode ▶') + '</span></button>'; }).join('') +
+  '</div><div class="mv-go">À vous de jouer&#160;!</div></div>';
+}
 function homeView() {
- return '<div class="home"><div class="home-hero"><div class="logo" style="font-size:44px;letter-spacing:-1.5px">' + logoHTML() + '</div><p class="mut" style="margin:0;font-size:17px">Que veux-tu animer&#160;?</p></div>' +
-  '<div class="tiles">' + QUICK_FAMS.map(f => '<button type="button" class="tile' + (f.id === 'vtep' ? ' soon' : '') + '" style="--c:' + f.color + ';background:' + (f.grad || f.color) + ';color:' + (f.ink || '#1B0F4D') + '" data-act="fam" data-id="' + f.id + '"><span class="tile-ic">' + famIcon(f, 34) + '</span><span class="tile-n">' + f.name + '</span><span class="tile-d">' + esc(f.desc) + '</span></button>').join('') + '</div>' +
+ const M = MODES[curMode()];
+ return '<div class="home"><div class="home-hero"><div class="logo" style="font-size:44px;letter-spacing:-1.5px">' + logoHTML() + '</div><div class="mode-ban"><span>MODE <b>' + M.name.toUpperCase() + '</b></span><button type="button" class="chip" data-act="tab" data-id="mode">Changer d’ambiance</button></div><p class="mut home-q" style="margin:0;font-size:17px">Choisissez votre jeu</p></div>' +
+  '<div class="tiles">' + QUICK_FAMS.map(f => '<button type="button" class="tile t-' + f.id + (f.id === 'vtep' ? ' soon' : '') + '" style="--c:' + f.color + ';--g:' + (f.grad || f.color) + ';background:' + (f.grad || f.color) + ';color:' + (f.ink || '#1B0F4D') + '" data-act="fam" data-id="' + f.id + '"><span class="tile-art">' + (FAM_ART[f.id] || '🎮') + '</span><span class="tile-ic">' + famIcon(f, 34) + '</span><span class="tile-n">' + f.name + '</span><span class="tile-d">' + esc(f.desc) + '</span></button>').join('') + '</div>' +
   homeRoomHTML() +
   '<div class="btns" style="justify-content:center"><button type="button" class="btn" data-act="tab" data-id="event">Programmer une soirée (plusieurs sessions)</button><button type="button" class="btn ghost" data-act="tab" data-id="questions">Bibliothèque</button><button type="button" class="btn ghost" data-act="tab" data-id="salle">Écrans, buzzers &amp; QR code</button></div></div>';
 }
@@ -4416,6 +4514,7 @@ Object.assign(ACT, {
   createSession(UI.fam, d.id); window.scrollTo(0, 0);
  },
  'lib': d => { UI.tab = 'questions'; UI.qsub = d.id; renderApp(); },
+ 'set-mode': d => { if (!MODES[d.id]) return; SETUP.settings.mode = d.id; saveSetup(); applyMode(d.id); UI.tab = SESSION && L.phase !== 'lobby' ? 'live' : 'home'; renderApp(); broadcast(); sendPState(); toast('Ambiance ' + MODES[d.id].name + ' activée'); },
  'qopt': d => { if (!SESSION) return; const r = SESSION.rounds[0]; const v = parseFloat(d.v); r[d.k] = isNaN(v) ? d.v : v; renderView(); broadcast(); sendPState(); },
  'qmode': d => { if (!SESSION) return; SESSION.answerMode = d.id === 'qr' ? 'qr' : 'buzzers'; UI.lastMode = SESSION.answerMode; if (SESSION.answerMode === 'buzzers') SESSION.teams = true; else SESSION.teams = false; renderView(); broadcast(); sendPState(); sendYouAll(); },
  'qteams': d => { if (!SESSION) return; SESSION.teams = d.id === '1'; renderView(); broadcast(); sendPState(); sendYouAll(); },
@@ -4458,7 +4557,7 @@ else if (location.hash === '#joueur') startPlayer();
 else if (location.hash === '#telecommande') startRemote();
 else if (location.hash === '#musique') startDjGuest();
 else {
- loadPlayers(); renderApp(); startNet(); broadcast(); audioLoad();
+ loadPlayers(); if (!SETUP.settings.mode) UI.tab = 'mode'; renderApp(); startNet(); broadcast(); audioLoad();
  let tries = 0;
  const waitClaude = () => { if (window.claude && typeof window.claude.use === 'function') initDb(); else if (++tries < 30) setTimeout(waitClaude, 100); else { dbState = 'local'; renderStatus(); } };
  setTimeout(waitClaude, 0);
