@@ -164,10 +164,10 @@ function attach(c) {
           if (live(room.host) && room.host !== c) { room.host.onclose = () => {}; room.host.close(); }
           clearTimeout(room.timer); room.host = c;
         } else {
-          code = newCode(); room = { code, host: c, players: new Map(), screens: new Set(), remotes: new Set(), rkey: crypto.randomBytes(5).toString('hex'), timer: null }; rooms.set(code, room);
+          code = newCode(); room = { code, host: c, players: new Map(), screens: new Set(), remotes: new Set(), djs: new Set(), dj: { open: true }, rkey: crypto.randomBytes(5).toString('hex'), timer: null }; rooms.set(code, room);
         }
         c.role = 'host'; c.room = room;
-        c.send({ t: 'room', code, joinUrl: PUBLIC_URL + '/?salle=' + code + '#joueur', tvUrl: PUBLIC_URL + '/?salle=' + code + '#projection', remoteUrl: PUBLIC_URL + '/?salle=' + code + '&cle=' + room.rkey + '#telecommande' });
+        c.send({ t: 'room', code, joinUrl: PUBLIC_URL + '/?salle=' + code + '#joueur', tvUrl: PUBLIC_URL + '/?salle=' + code + '#projection', remoteUrl: PUBLIC_URL + '/?salle=' + code + '&cle=' + room.rkey + '#telecommande', djUrl: PUBLIC_URL + '/?salle=' + code + '#musique' });
         c.send({ t: 'screens', n: room.screens.size });
         c.send({ t: 'remotes', n: room.remotes.size });
         for (const r of room.remotes) if (live(r)) r.send({ t: 'hostback' });
@@ -205,6 +205,28 @@ function attach(c) {
         if (live(room.host)) room.host.send({ t: 'remotes', n: room.remotes.size }); else c.send({ t: 'hostgone' });
         break;
       }
+      case 'djhello': {
+        const room = rooms.get(str(m.code, 8));
+        if (!room) { c.send({ t: 'error', reason: 'salle' }); return; }
+        c.role = 'dj'; c.room = room; if (!room.djs) room.djs = new Set(); room.djs.add(c);
+        c.send({ t: 'djok', open: !!(room.dj && room.dj.open) && live(room.host) });
+        break;
+      }
+      case 'djreq': {
+        if (c.role !== 'dj') return;
+        const room = c.room, now = Date.now();
+        if (!(room.dj && room.dj.open) || !live(room.host)) { c.send({ t: 'djstate', open: false }); return; }
+        c.djT = (c.djT || []).filter(x => now - x < 60000);
+        if (c.djT.length >= 6 || (c.djT.length && now - c.djT[c.djT.length - 1] < 4000)) { c.send({ t: 'djslow' }); return; }
+        const title = str(m.title, 80); if (!title) return;
+        c.djT.push(now);
+        room.host.send({ t: 'djreq', data: { title, artist: str(m.artist, 60), from: str(m.from, 24) } });
+        c.send({ t: 'djthanks' });
+        break;
+      }
+      case 'djcfg':
+        if (c.role === 'host') { c.room.dj = { open: !!m.open }; for (const d of (c.room.djs || [])) if (live(d)) d.send({ t: 'djstate', open: !!m.open }); }
+        break;
       case 'rc':
         if (c.role === 'remote' && live(c.room.host)) c.room.host.send({ t: 'rc', data: m.data });
         break;
@@ -238,6 +260,7 @@ function attach(c) {
       room.timer = setTimeout(() => { rooms.delete(room.code); console.log('[salle ' + room.code + '] fermée'); }, ROOM_GRACE_MS);
       console.log('[salle ' + room.code + '] animateur déconnecté');
     }
+    if (c.role === 'dj' && room.djs) room.djs.delete(c);
     if (c.role === 'remote') { room.remotes.delete(c); if (live(room.host)) room.host.send({ t: 'remotes', n: room.remotes.size }); }
     if (c.role === 'screen') { room.screens.delete(c); if (live(room.host)) room.host.send({ t: 'screens', n: room.screens.size }); }
     if (c.role === 'player') {
