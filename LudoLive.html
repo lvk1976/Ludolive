@@ -3008,7 +3008,7 @@ function salleView() {
   '<div class="card" style="flex:1 1 360px"><h3>Buzzers physiques</h3><span class="mut small">Compatible avec les buzzers USB qui envoient une touche du clavier et avec ceux reconnus comme manette de jeu. Appuie sur un buzzer : la ligne de l\'équipe s\'allume. Pour l\'associer à une équipe, clique sur « Changer » puis appuie sur le buzzer.</span><div class="list">' +
   SETUP.teams.map(t => '<div class="item" data-buzzrow="' + t.id + '"><span class="dot" style="background:' + esc(t.color) + '"></span><span style="flex:1;font-weight:600">' + esc(t.name) + '</span>' + (UI.assigning === t.id ? '<span class="warn">Appuie sur le buzzer… (Échap pour annuler)</span>' : '<span class="keycap">' + esc(keyLabel(t.key)) + '</span><button type="button" class="btn ghost" data-act="assign" data-id="' + t.id + '">Changer</button>') + '</div>').join('') +
   '</div>' + padsHTML() + '<span class="mut small">Sans buzzers, clique sur « Buzz » à côté de l\'équipe dans l\'écran « Animer en direct ».</span></div>' +
-  '<div class="card" style="flex:1 1 280px"><h3>Options</h3><label class="btns" style="flex-wrap:nowrap"><input type="checkbox" data-f="set.autoReveal"' + (SETUP.settings.autoReveal ? ' checked' : '') + '>Afficher la bonne réponse quand le temps est écoulé</label><label class="btns" style="flex-wrap:nowrap"><input type="checkbox" data-f="set.sound"' + (SETUP.settings.sound ? ' checked' : '') + '>Son du buzzer</label><label class="btns" style="flex-wrap:nowrap"><input type="checkbox" data-f="set.doubleLast"' + (SETUP.settings.doubleLast !== false ? ' checked' : '') + '>Points doublés sur la dernière question (avec annonce animée)</label><label class="btns" style="flex-wrap:nowrap"><input type="checkbox" data-f="set.freezeAuto"' + (SETUP.settings.freezeAuto !== false ? ' checked' : '') + '>❄️ Question Freeze : une fois par session, avant une question tirée au hasard, les joueurs gèlent un adversaire</label><span class="mut small">Le son (buzzer et blind test) sort de l\'ordinateur de l\'animateur : choisis la TV comme sortie audio si tu veux le son dans la salle.</span></div></div></div>';
+  '<div class="card" style="flex:1 1 280px"><h3>Options</h3><label class="btns" style="flex-wrap:nowrap"><input type="checkbox" data-f="set.autoReveal"' + (SETUP.settings.autoReveal ? ' checked' : '') + '>Afficher la bonne réponse quand le temps est écoulé</label><label class="btns" style="flex-wrap:nowrap"><input type="checkbox" data-f="set.sound"' + (SETUP.settings.sound ? ' checked' : '') + '>Son du buzzer</label><label class="btns" style="flex-wrap:nowrap"><input type="checkbox" data-f="set.doubleLast"' + (SETUP.settings.doubleLast !== false ? ' checked' : '') + '>Points doublés sur la dernière question (avec annonce animée)</label><label class="btns" style="flex-wrap:nowrap"><input type="checkbox" data-f="set.freezeAuto"' + (SETUP.settings.freezeAuto !== false ? ' checked' : '') + '>❄️ Question Freeze : une fois par session, avant une question tirée au hasard, les joueurs gèlent un adversaire</label><span class="mut small">Le son (buzzer et blind test) sort de l\'ordinateur de l\'animateur : choisis la TV comme sortie audio si tu veux le son dans la salle.</span></div>' + (typeof autoOptionsHTML === 'function' ? autoOptionsHTML() : '') + '</div></div>';
 }
 
 /* ---------- Animer en direct ---------- */
@@ -4573,5 +4573,157 @@ else {
  setTimeout(waitClaude, 0);
 }
 </script>
+<style>
+.s-auto{position:absolute;right:2.2%;bottom:3%;z-index:40;display:flex;align-items:center;gap:14px;padding:14px 24px;border-radius:999px;background:rgba(10,8,30,.72);border:2px solid rgba(255,255,255,.22);color:#fff;font-weight:700;font-size:30px;line-height:1;backdrop-filter:blur(6px);box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.s-auto b{font-size:38px;color:#FFC83D;min-width:1.6em;text-align:center}
+.s-auto.big{left:50%;right:auto;transform:translateX(-50%);bottom:4%;font-size:40px;padding:20px 38px}
+.s-auto.big b{font-size:54px}
+.auto-ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:10px 12px;border-radius:14px;border:2px solid #3DDC97;background:rgba(61,220,151,.10);margin-bottom:10px}
+.auto-ctl.off{border-color:var(--line);background:transparent}
+.auto-ctl b{color:#3DDC97}
+</style>
+<script>
+/* =========================================================
+   Mode automatique : la partie s'enchaîne sans animateur
+   ========================================================= */
+(function () {
+ if (typeof L === 'undefined' || typeof ACT === 'undefined') return;
+ const A = { key: '', since: 0, fired: false, next: null, lobbySince: 0, statsDone: {} };
+ const S = () => SETUP.settings || (SETUP.settings = {});
+ const on = () => !!S().autoPilot;
+ const k = () => ({ fast: 0.6, slow: 1.5 })[S().autoPace] || 1;
+ const sec = n => n * k();
+ const lobbyWait = () => clampSec(S().autoLobby, 60);
+ const minPl = () => clampSec(S().autoMin, 2);
+ const songSec = () => clampSec(S().autoSong, 30);
+ function clampSec(v, d) { const n = parseInt(v, 10); return isFinite(n) && n > 0 ? n : d; }
+ function canAuto() { const r = curRound(); return !r || r.type === 'bingo' || modeQR(); }
+ window.autoOn = on;
+
+ function phaseKey() { const b = L.bingo; return [L.phase, L.ri, L.ii, b ? b.stage + ':' + b.drawn.length + ':' + (b.tie ? 1 : 0) : ''].join('|'); }
+
+ // Révèle la réponse quand le temps est écoulé (réponses écrites, estimations…)
+ function autoShow() {
+  if (L.shown) return;
+  L.phase = 'play';
+  try { endAnswers(); } catch (e) { console.error(e); L.shown = true; L.phase = 'timeup'; update(); }
+ }
+
+ // Décide de la prochaine action automatique : [délai en s, libellé, action]
+ function plan() {
+  const r = curRound(), ph = L.phase;
+  if (L.paused) return { wait: true, label: 'Pause' };
+  if (ph === 'lobby') {
+   if (!RL().length) return null;
+   const n = onlinePlayers().length, need = minPl();
+   if (n < need) { A.lobbySince = 0; return { wait: true, label: n ? 'En attente de joueurs (' + n + ' / ' + need + ')' : 'En attente de joueurs' }; }
+   if (!A.lobbySince) A.lobbySince = Date.now();
+   const left = lobbyWait() - (Date.now() - A.lobbySince) / 1000;
+   return { at: left, label: 'La partie commence dans', big: true, go: () => { A.lobbySince = 0; startRound(0); } };
+  }
+  if (!r) return null;
+  if (!canAuto()) return { wait: true, label: 'Mode auto : il faut le mode QR code (pas les buzzers physiques)' };
+  if (ph === 'intro') return { d: sec(10), label: r.type === 'bingo' ? 'Premier morceau dans' : 'Début dans', big: true, go: () => nextStep() };
+  if (ph === 'announce') return { d: 0, silent: true, go: () => { if (!(L.annAuto > 0)) { L.annAuto = sec(6); update(); } } };
+  if (ph === 'timeup') return L.shown ? { d: sec(6), label: 'Classement dans', go: () => showBoard() } : { d: 1, silent: true, go: autoShow };
+  if (ph === 'reveal') return { d: sec(6), label: 'Classement dans', go: () => showBoard() };
+  if (ph === 'board') {
+   const last = L.ii >= L.items.length - 1, mid = Math.floor(L.items.length / 2) - 1;
+   if (modeQR() && L.qn && L.ii === mid && !last && !A.statsDone[L.ri] && L.items.length >= 6) return { d: sec(7), label: 'Les stats dans', go: () => { A.statsDone[L.ri] = true; L.prevPhase = 'board'; L.phase = 'stats'; update(); sendYouAll(); } };
+   return { d: sec(8), label: last ? 'Fin de la manche dans' : (r.type === 'quiz' ? 'Question suivante dans' : r.type === 'mosaic' ? 'Image suivante dans' : 'Extrait suivant dans'), go: () => nextStep() };
+  }
+  if (ph === 'stats') return { d: sec(10), label: 'On reprend dans', go: () => { L.phase = L.prevPhase || 'board'; update(); sendYouAll(); } };
+  if (ph === 'scores') return { d: sec(14), label: L.ri < RL().length - 1 ? (isEvent() ? 'Session suivante dans' : 'Manche suivante dans') : 'Podium final dans', big: true, go: () => afterScores() };
+  if (ph === 'bingo') {
+   const b = L.bingo; if (!b) return null;
+   if (b.stage === 'fini') {
+    if (b.winners.length > 1 && !b.tie) return { d: 5, label: 'Tirage au sort dans', go: () => ACT['bingo-tie']() };
+    return { d: sec(12), label: 'Classement dans', go: () => finishRound() };
+   }
+   const lastSong = L.ii >= L.items.length - 1;
+   const it = curItem(), hasAudio = it && songAudio(it);
+   const ended = hasAudio && audio.ended;
+   return { d: ended ? 2 : songSec(), label: lastSong ? 'Fin du bingo dans' : 'Morceau suivant dans', go: () => { if (lastSong) finishRound(); else drawNext(); } };
+  }
+  if (ph === 'buzz') return { wait: true, label: 'Buzz : l\'animateur doit valider' };
+  return null; // play, countdown, powers, block, sbuzz : déjà minutés par l'appli
+ }
+
+ function step() {
+  if (typeof isTV !== 'undefined' && (isTV || isPlayer)) return;
+  if (typeof isRemote !== 'undefined' && isRemote) return;
+  if (!on()) { if (A.next) { A.next = null; broadcast(); } return; }
+  const key = phaseKey();
+  if (key !== A.key) { A.key = key; A.since = Date.now(); A.fired = false; }
+  let p = null; try { p = plan(); } catch (e) { console.error(e); }
+  let nx = null;
+  if (p && !p.wait) {
+   const left = p.at != null ? p.at : p.d - (Date.now() - A.since) / 1000;
+   if (!p.silent) nx = { label: p.label, t: Math.max(0, Math.ceil(left)), big: !!p.big };
+   if (left <= 0 && !A.fired) { A.fired = true; A.next = null; try { p.go(); } catch (e) { console.error(e); } return; }
+  } else if (p && p.wait) nx = { label: p.label, t: null, big: L.phase === 'lobby' };
+  const js = JSON.stringify(nx);
+  if (js !== JSON.stringify(A.next)) { A.next = nx; broadcast(); if (UI.tab === 'live') { const el = document.querySelector('[data-autoinfo]'); if (el) el.innerHTML = autoInfoText(); } }
+ }
+ setInterval(step, 250);
+
+ function autoInfoText() { const n = A.next; return n ? esc(n.label) + (n.t != null ? ' <b>' + n.t + ' s</b>' : '') : 'La partie avance toute seule.'; }
+
+ // --- Console et télécommande : bouton Auto ---
+ const _extra = extraCtlHTML;
+ extraCtlHTML = function () {
+  const h = _extra();
+  const box = on()
+   ? '<div class="auto-ctl"><span>🤖 <b>Mode automatique</b> · <span data-autoinfo>' + autoInfoText() + '</span></span><button type="button" class="btn ghost" data-act="auto-toggle" style="margin-left:auto">✋ Reprendre la main</button></div>'
+   : '<div class="auto-ctl off"><span class="mut">Pas d\'animateur ? La partie peut s\'enchaîner toute seule.</span><button type="button" class="btn ghost" data-act="auto-toggle" style="margin-left:auto;border-color:#3DDC97;color:#3DDC97">🤖 Passer en automatique</button></div>';
+  return box + h;
+ };
+ ACT['auto-toggle'] = () => {
+  S().autoPilot = !on(); A.key = ''; A.lobbySince = 0; saveSetup();
+  if (on() && !canAuto()) toast('Le mode automatique a besoin du mode QR code + téléphones.');
+  else toast(on() ? '🤖 Mode automatique activé : la partie s\'enchaîne toute seule.' : '✋ Tu as repris la main.');
+  update(); try { renderView(); } catch (e) {}
+ };
+
+ // --- Réglages (Salle & buzzers › Options) ---
+ const _setField = setField;
+ setField = function (el, committed) {
+  const f = el.dataset.f;
+  if (f === 'set.autoPilot') { S().autoPilot = !!el.checked; A.key = ''; saveSetup(); update(); return; }
+  if (f === 'set.autoPace') { S().autoPace = el.value; saveSetup(); return; }
+  if (f === 'set.autoLobby') { S().autoLobby = clampSec(el.value, 60); saveSetup(); return; }
+  if (f === 'set.autoMin') { S().autoMin = clampSec(el.value, 2); saveSetup(); return; }
+  if (f === 'set.autoSong') { S().autoSong = clampSec(el.value, 30); saveSetup(); return; }
+  return _setField(el, committed);
+ };
+ function sel(f, cur, opts) { return '<select data-f="' + f + '">' + opts.map(o => '<option value="' + o[0] + '"' + (String(cur) === String(o[0]) ? ' selected' : '') + '>' + o[1] + '</option>').join('') + '</select>'; }
+ window.autoOptionsHTML = function () {
+  const s = S();
+  return '<div class="card" style="flex:1 1 320px"><h3>🤖 Mode automatique</h3><label class="btns" style="flex-wrap:nowrap"><input type="checkbox" data-f="set.autoPilot"' + (s.autoPilot ? ' checked' : '') + '>Enchaîner la partie sans animateur</label>' +
+   '<span class="mut small">Questions, réponses, classements, stats, sessions suivantes et morceaux du bingo s\'enchaînent seuls. Un compte à rebours s\'affiche sur la TV. Tu peux reprendre la main à tout moment depuis la console ou la télécommande. Fonctionne en mode QR code + téléphones.</span>' +
+   '<label class="btns">Rythme ' + sel('set.autoPace', s.autoPace || 'normal', [['fast', 'Rapide'], ['normal', 'Normal'], ['slow', 'Posé']]) + '</label>' +
+   '<label class="btns">Démarrer quand il y a ' + sel('set.autoMin', s.autoMin || 2, [[1, '1 joueur'], [2, '2 joueurs'], [3, '3 joueurs'], [5, '5 joueurs'], [10, '10 joueurs']]) + ' puis attendre ' + sel('set.autoLobby', s.autoLobby || 60, [[20, '20 s'], [30, '30 s'], [60, '1 min'], [120, '2 min'], [300, '5 min']]) + '</label>' +
+   '<label class="btns">Bingo : un morceau toutes les ' + sel('set.autoSong', s.autoSong || 30, [[20, '20 s'], [30, '30 s'], [45, '45 s'], [60, '1 min']]) + '</label>' +
+   '<span class="mut small">Au bingo, si le morceau a son fichier audio et se termine avant, le suivant part tout de suite.</span></div>';
+ };
+
+ // --- Grand écran : compte à rebours ---
+ const _tvState = tvState;
+ tvState = function () { const st = _tvState(); st.auto = on() ? A.next : null; return st; };
+ const _paint = paintStage;
+ paintStage = function (stage, st, imgOf) {
+  _paint(stage, st, imgOf);
+  const sc = stage.querySelector(':scope > .stgc'); if (!sc) return;
+  let el = sc.querySelector(':scope > .s-auto');
+  const a = st && st.auto;
+  if (!a || !a.label) { if (el) el.remove(); return; }
+  if (!el) { el = document.createElement('div'); sc.appendChild(el); }
+  el.className = 's-auto' + (a.big ? ' big' : '');
+  const h = '<span>' + esc(a.label) + '</span>' + (a.t != null ? '<b>' + a.t + '</b>' : '');
+  if (el._h !== h) { el.innerHTML = h; el._h = h; }
+ };
+})();
+</script>
+
 </body>
 </html>
