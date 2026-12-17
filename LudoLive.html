@@ -4750,5 +4750,96 @@ else {
 })();
 </script>
 
+<style>
+.bgz{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden;opacity:0;transition:opacity .6s}
+.bgz.on{opacity:1}
+.bgz-b{position:absolute;bottom:14px;left:0;animation:bgzRun var(--d) ease-in-out var(--dl) infinite alternate}
+.bgz-f{animation:bgzFlip calc(var(--d) * 2) linear var(--dl) infinite}
+.bgz-h{transform-origin:50% 100%;animation:bgzHop var(--h) cubic-bezier(.3,.6,.4,1) infinite}
+.bgz svg{display:block;width:var(--w);height:auto;overflow:visible;filter:drop-shadow(0 14px 10px rgba(0,0,0,.35))}
+.bgz .lg1{transform-origin:82px 188px;animation:bgzKick var(--h) ease-in-out infinite}
+.bgz .lg2{transform-origin:118px 188px;animation:bgzKick var(--h) ease-in-out infinite reverse}
+.bgz .arm1{transform-origin:34px 140px;animation:bgzWave .5s ease-in-out infinite alternate}
+.bgz .arm2{transform-origin:166px 140px;animation:bgzWave2 .7s ease-in-out infinite alternate}
+.bgz .eye{transform-origin:100px 92px;animation:bgzBlink 3.2s infinite}
+.bgz .pup{animation:bgzLook 2.6s ease-in-out infinite}
+.bgz .top{transform-origin:100px 135px;animation:bgzTop var(--h) ease-in-out infinite}
+.bgz-b.spin .bgz-h{animation:bgzHop var(--h) cubic-bezier(.3,.6,.4,1) infinite,bgzSpin 4.8s ease-in-out infinite}
+@keyframes bgzRun{from{left:-4%}to{left:calc(96% - var(--w))}}
+@keyframes bgzFlip{0%,49.99%{transform:scaleX(1)}50%,100%{transform:scaleX(-1)}}
+@keyframes bgzHop{0%{transform:translateY(0) scale(1.12,.86)}12%{transform:translateY(0) scale(.92,1.1)}50%{transform:translateY(calc(var(--j) * -1)) scale(1,1)}88%{transform:translateY(0) scale(.95,1.06)}100%{transform:translateY(0) scale(1.12,.86)}}
+@keyframes bgzSpin{0%,70%{rotate:0deg}85%,100%{rotate:360deg}}
+@keyframes bgzKick{0%,100%{transform:rotate(-14deg)}50%{transform:rotate(18deg)}}
+@keyframes bgzWave{from{transform:rotate(-30deg)}to{transform:rotate(35deg)}}
+@keyframes bgzWave2{from{transform:rotate(25deg)}to{transform:rotate(-30deg)}}
+@keyframes bgzBlink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+@keyframes bgzLook{0%,100%{transform:translateX(0)}30%{transform:translateX(4px)}65%{transform:translateX(-4px)}}
+@keyframes bgzTop{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+</style>
+<script>
+/* =========================================================
+   Burgers animés sur l'écran du QR code (Burger Quiz)
+   ========================================================= */
+(function () {
+ if (typeof paintStage !== 'function') return;
+ function burgerSVG(shoe, extra) {
+  const seeds = [[70, 58], [96, 50], [124, 57], [58, 78], [140, 76], [110, 66], [84, 70]].map(([x, y]) => '<ellipse cx="' + x + '" cy="' + y + '" rx="4.5" ry="2.6" fill="#FFF4D6" transform="rotate(' + ((x * 7) % 50 - 25) + ' ' + x + ' ' + y + ')"/>').join('');
+  return '<svg viewBox="0 0 200 240" xmlns="http://www.w3.org/2000/svg">' +
+   '<g class="lg1"><path d="M82 188 L78 222" stroke="#3B2416" stroke-width="8" stroke-linecap="round"/><path d="M62 224 Q62 212 78 212 Q92 212 94 224 Z" fill="' + shoe + '"/><rect x="60" y="222" width="36" height="6" rx="3" fill="#fff"/></g>' +
+   '<g class="lg2"><path d="M118 188 L122 222" stroke="#3B2416" stroke-width="8" stroke-linecap="round"/><path d="M106 224 Q108 212 122 212 Q138 212 138 224 Z" fill="' + shoe + '"/><rect x="104" y="222" width="36" height="6" rx="3" fill="#fff"/></g>' +
+   '<g class="arm1"><path d="M34 140 Q14 132 10 112" stroke="#3B2416" stroke-width="7" fill="none" stroke-linecap="round"/><circle cx="10" cy="108" r="9" fill="#fff" stroke="#3B2416" stroke-width="3"/></g>' +
+   '<g class="arm2"><path d="M166 140 Q186 150 190 132" stroke="#3B2416" stroke-width="7" fill="none" stroke-linecap="round"/><circle cx="191" cy="128" r="9" fill="#fff" stroke="#3B2416" stroke-width="3"/></g>' +
+   '<rect x="36" y="166" width="128" height="30" rx="15" fill="#E39A3B" stroke="#3B2416" stroke-width="4"/>' +
+   '<rect x="30" y="146" width="140" height="26" rx="13" fill="#6B3A1E" stroke="#3B2416" stroke-width="4"/>' +
+   '<path d="M34 146 L166 146 L158 158 L150 150 L138 166 L128 150 L76 150 L66 164 L58 150 L46 156 Z" fill="#FFC83D" stroke="#3B2416" stroke-width="3" stroke-linejoin="round"/>' +
+   '<path d="M28 140 Q38 130 48 140 Q58 130 68 140 Q78 130 88 140 Q98 130 108 140 Q118 130 128 140 Q138 130 148 140 Q158 130 168 140 Q174 136 174 144 L26 144 Q24 136 28 140 Z" fill="#4CC94F" stroke="#2C6E2E" stroke-width="3" stroke-linejoin="round"/>' +
+   '<g class="top"><path d="M30 136 Q28 40 100 38 Q172 40 170 136 Z" fill="#F2B24C" stroke="#3B2416" stroke-width="4" stroke-linejoin="round"/>' +
+   '<path d="M48 70 Q60 50 84 46" stroke="#FFE1A6" stroke-width="7" fill="none" stroke-linecap="round" opacity=".8"/>' + seeds +
+   '<ellipse cx="66" cy="112" rx="10" ry="6" fill="#FF7B9C" opacity=".75"/><ellipse cx="134" cy="112" rx="10" ry="6" fill="#FF7B9C" opacity=".75"/>' +
+   '<g class="eye"><ellipse cx="80" cy="92" rx="14" ry="17" fill="#fff" stroke="#3B2416" stroke-width="3"/><ellipse cx="120" cy="92" rx="14" ry="17" fill="#fff" stroke="#3B2416" stroke-width="3"/>' +
+   '<g class="pup"><circle cx="82" cy="95" r="7.5" fill="#1B1020"/><circle cx="122" cy="95" r="7.5" fill="#1B1020"/><circle cx="85" cy="91" r="2.6" fill="#fff"/><circle cx="125" cy="91" r="2.6" fill="#fff"/></g></g>' +
+   '<path d="M78 112 Q100 140 122 112 Q100 120 78 112 Z" fill="#5A1D14" stroke="#3B2416" stroke-width="3" stroke-linejoin="round"/><path d="M90 124 Q100 132 110 124 Q100 120 90 124 Z" fill="#FF5E6C"/>' +
+   (extra || '') + '</g></svg>';
+ }
+ const CAP = '<path d="M52 54 Q100 4 148 54 Z" fill="#E8334A" stroke="#3B2416" stroke-width="4" stroke-linejoin="round"/><path d="M140 50 Q172 50 178 60 Q150 62 134 56 Z" fill="#E8334A" stroke="#3B2416" stroke-width="4" stroke-linejoin="round"/><circle cx="100" cy="22" r="6" fill="#fff" stroke="#3B2416" stroke-width="3"/>';
+ const BOW = '<path d="M100 40 L76 26 L76 54 Z M100 40 L124 26 L124 54 Z" fill="#FF5FA2" stroke="#3B2416" stroke-width="3.5" stroke-linejoin="round"/><circle cx="100" cy="40" r="7" fill="#FF5FA2" stroke="#3B2416" stroke-width="3.5"/>';
+ const CREW = [
+  { shoe: '#5EC8FF', w: 190, d: 9.5, dl: 0, h: .62, j: 125, extra: CAP },
+  { shoe: '#FF5FA2', w: 150, d: 12, dl: -4, h: .55, j: 120, extra: BOW, spin: true },
+  { shoe: '#3DDC97', w: 120, d: 7.5, dl: -2, h: .46, j: 95, extra: '' },
+  { shoe: '#FFC83D', w: 165, d: 14, dl: -9, h: .7, j: 140, extra: '' }
+ ];
+ function layer(stage) {
+  let el = stage.querySelector(':scope > .bgz');
+  if (!el) {
+   el = document.createElement('div'); el.className = 'bgz';
+   el.innerHTML = CREW.map(c => '<div class="bgz-b' + (c.spin ? ' spin' : '') + '" style="--w:' + c.w + 'px;--d:' + c.d + 's;--dl:' + c.dl + 's;--h:' + c.h + 's;--j:' + c.j + 'px"><div class="bgz-f"><div class="bgz-h">' + burgerSVG(c.shoe, c.extra) + '</div></div></div>').join('');
+   stage.appendChild(el);
+  }
+  return el;
+ }
+ function bqId() { const t = (typeof QUIZ !== 'undefined' ? QUIZ : []).find(x => x.name.trim().toLowerCase() === 'burger quiz'); return t ? t.id : null; }
+ function isBurgerRound(r) { const id = bqId(); const th = r && (r.themes || [r.theme]) || []; return !!(r && r.type === 'quiz' && !r.crazy && !r.sommet && id && th.includes(id) && th.length < QUIZ.length); }
+ window.isBurgerRound = isBurgerRound;
+ const _tv = tvState;
+ tvState = function () {
+  const st = _tv();
+  try {
+   const ph = L.phase, r = curRound();
+   st.burgers = (ph === 'lobby' && RL().some(isBurgerRound)) || (ph === 'intro' && isBurgerRound(r)) || (!!st.qrOver && isBurgerRound(r) && ph !== 'play');
+  } catch (e) { st.burgers = false; }
+  return st;
+ };
+ const _p = paintStage;
+ paintStage = function (stage, st, imgOf) {
+  _p(stage, st, imgOf);
+  const on = !!(st && st.burgers);
+  const el = stage.querySelector(':scope > .bgz');
+  if (on) layer(stage).classList.add('on'); else if (el) el.classList.remove('on');
+ };
+ window.burgerDemoSVG = burgerSVG;
+})();
+</script>
+
 </body>
 </html>
