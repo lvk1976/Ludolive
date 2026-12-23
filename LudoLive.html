@@ -137,7 +137,7 @@ input[type=checkbox],input[type=radio]{width:20px;height:20px;accent-color:var(-
 .s-strip{display:flex;gap:14px;flex-wrap:wrap}
 .s-strip div{display:flex;align-items:center;gap:10px;background:#2B1A72;border-radius:16px;padding:12px 20px;font-size:22px;font-weight:600}
 .s-strip div.out{opacity:.35;text-decoration:line-through}
-.s-strip.many{gap:8px}.s-strip.many div{font-size:17px;padding:7px 12px;border-radius:12px}.s-strip.many b{font-size:18px}.s-strip.lots div{font-size:14px;padding:5px 9px}.s-strip.lots b{font-size:15px}
+.s-strip .s-rk{font-family:Fredoka,sans-serif;font-weight:700;opacity:.75;min-width:1.1em;text-align:right}.s-strip div.lead{box-shadow:0 0 0 3px #FFC83D inset}.s-strip.many{gap:8px}.s-strip.many div{font-size:17px;padding:7px 12px;border-radius:12px}.s-strip.many b{font-size:18px}.s-strip.lots div{font-size:14px;padding:5px 9px}.s-strip.lots b{font-size:15px}
 .s-strip b{font-family:Fredoka,sans-serif;font-size:24px;margin-left:6px}
 .s-mos{display:flex;gap:56px;align-items:center;flex:1;min-height:0}
 .s-mbox{position:relative;width:640px;height:640px;border-radius:28px;overflow:hidden;background:#B79CFF;flex-shrink:0}
@@ -2610,7 +2610,7 @@ const MAX_TEAMS = 20;
 function buzzAddHTML() { const n = SETUP.teams.length; return '<div class="btns"><button type="button" class="btn" data-act="team-add"' + (n >= MAX_TEAMS ? ' disabled' : '') + '>➕ Ajouter un buzzer</button><span class="mut small">' + n + ' / ' + MAX_TEAMS + ' buzzers</span></div>'; }
 function stripHTML(st) {
  if (st.teamsOn === false) return '<div class="s-strip">' + (st.ranking || []).slice(0, 5).map((p, i) => '<div><span class="s-dot" style="background:' + esc(p.color) + '"></span>' + (i + 1) + '. ' + en(p) + '<b>' + fmtPts(p.score) + '</b></div>').join('') + '</div>';
- return '<div class="s-strip' + (st.teams.length > 8 ? ' many' : '') + (st.teams.length > 14 ? ' lots' : '') + '">' + st.teams.map(t => '<div class="' + (st.locked.includes(t.id) ? 'out' : '') + '"><span class="s-dot" style="background:' + esc(t.color) + '"></span>' + esc(t.name) + '<b>' + fmtPts(t.score) + '</b></div>').join('') + '</div>';
+ return '<div class="s-strip' + (st.teams.length > 8 ? ' many' : '') + (st.teams.length > 14 ? ' lots' : '') + '">' + st.teams.slice().sort((a, b) => b.score - a.score).map((t, i, arr) => '<div class="' + (st.locked.includes(t.id) ? 'out' : '') + (i === 0 && t.score > 0 ? ' lead' : '') + '"><span class="s-rk">' + (arr.findIndex(x => x.score === t.score) + 1) + '</span><span class="s-dot" style="background:' + esc(t.color) + '"></span>' + esc(t.name) + '<b>' + fmtPts(t.score) + '</b></div>').join('') + '</div>';
 }
 function bottomHTML(st) {
  let h = '';
@@ -3864,20 +3864,23 @@ function remoteCardHTML(compact) {
 function remoteScoresHTML() {
  if (!useTeams() || !SESSION) return '';
  const b = (t, v, lab) => '<button type="button" class="btn ghost" style="min-height:44px;width:100%;padding:0 4px;font-size:16px" data-act="rc-score" data-id="' + t.id + '" data-v="' + v + '">' + lab + '</button>';
- return '<div class="card" style="margin-top:12px"><h3>🏆 Scores des équipes</h3><span class="mut small">Touche pour ajouter ou retirer des points : le grand écran se met à jour tout de suite.</span><div class="list" style="gap:8px;margin-top:8px">' +
-  SETUP.teams.map(t => '<div class="item" style="flex-wrap:wrap;padding:10px 12px' + (L.buzz === t.id ? ';outline:3px solid ' + esc(t.color) : '') + '"><span class="dot" style="background:' + esc(t.color) + '"></span><span style="flex:1;font-weight:700">' + esc(t.name) + '</span><span class="score" style="font-size:20px">' + fmtPts(t.score) + '</span><div style="display:grid;grid-template-columns:repeat(' + (L.phase === 'play' && !L.locked.includes(t.id) ? 5 : 4) + ',1fr);gap:6px;width:100%">' + b(t, -50, '−50') + b(t, 50, '+50') + b(t, 100, '+100') + b(t, 500, '+500') +
-   (L.phase === 'play' && !L.locked.includes(t.id) ? '<button type="button" class="btn" style="min-height:44px;width:100%;padding:0 4px;background:' + esc(t.color) + '" data-act="manual-buzz" data-id="' + t.id + '">Buzz</button>' : '') + '</div></div>').join('') + '</div></div>';
+ const canBuzz = L.phase === 'play'; const r0 = curRound(); const free = !!(r0 && r0.type === 'blind' && r0.source === 'free'); const cols = free ? 4 : 5;
+ return '<h3 style="margin:0">🎯 Points des équipes</h3><span class="mut small">Le grand écran se met à jour à chaque appui.</span><div class="list" style="gap:8px;margin-top:8px">' +
+  SETUP.teams.map(t => '<div class="item" style="flex-wrap:wrap;padding:10px 12px' + (L.buzz === t.id ? ';outline:3px solid ' + esc(t.color) : '') + '"><span class="dot" style="background:' + esc(t.color) + '"></span><span style="flex:1;font-weight:700">' + esc(t.name) + '</span><span class="score" style="font-size:20px">' + fmtPts(t.score) + '</span><div style="display:grid;grid-template-columns:repeat(' + cols + ',1fr);gap:6px;width:100%">' + b(t, -50, '−50') + b(t, 50, '+50') + b(t, 100, '+100') + b(t, 500, '+500') +
+   (free ? '' : '<button type="button" class="btn" style="min-height:44px;width:100%;padding:0 4px;background:' + esc(t.color) + (canBuzz && !L.locked.includes(t.id) ? '' : ';opacity:.3') + '" data-act="manual-buzz" data-id="' + t.id + '"' + (canBuzz && !L.locked.includes(t.id) ? '' : ' disabled') + '>Buzz</button>') + '</div></div>').join('') + '</div>';
 }
 function remoteState() {
  let controls = '', info = '', title = '';
  try {
   title = L.phase === 'lobby' ? 'Accueil' : L.phase === 'end' ? 'Résultats finaux' : (L.phase === 'scores' || L.phase === 'board') ? 'Classement' : curRound() ? (isQuick() ? '' : (isEvent() ? 'Session ' : 'Manche ') + (L.ri + 1) + ' / ' + RL().length + ' · ') + FAM[curRound().type].name : '';
-  controls = controlsHTML() + remoteScoresHTML();
+  controls = controlsHTML();
   info = hostInfoHTML().replace(/<img[^>]*src="data:[^"]*"[^>]*>/g, '');
  } catch (e) { controls = '<span class="mut">Prépare ou lance une partie sur l\'ordinateur.</span>'; }
  let rank = [];
  try { rank = useTeams() ? SETUP.teams.slice().sort((a, b) => b.score - a.score).map(t => ({ n: t.name, s: t.score, c: t.color })) : ranking().slice(0, 10).map(p => ({ n: en(p), s: p.score })); } catch (e) {}
- return { title, controls, info, rank: rank.slice(0, 10), players: onlinePlayers().length, sess: SESSION ? sessionTitle() : '' };
+ let scores = ''; try { scores = remoteScoresHTML(); } catch (e) {}
+ let free = false; try { const r1 = curRound(); free = !!(r1 && r1.type === 'blind' && r1.source === 'free'); } catch (e) {}
+ return { free, title, controls, info, scores, rank: rank.slice(0, 30), players: onlinePlayers().length, sess: SESSION ? sessionTitle() : '' };
 }
 function sendRemote(force) {
  if (isTV || isPlayer || isRemote || !remoteCount || !hostNet || !hostNet.rs) return;
@@ -3920,6 +3923,9 @@ function startRemote() {
  };
  connect();
  document.addEventListener('click', e => {
+  const loc = e.target.closest('[data-rclocal]');
+  if (loc) { e.preventDefault(); if (loc.dataset.rclocal === 'rank') RC.showRank = !RC.showRank; renderRemote(); return; }
+  const sm = e.target.closest('details.rcinfo > summary'); if (sm) { RC.showInfo = !sm.parentElement.open; return; }
   const el = e.target.closest('[data-act]'); if (!el) return;
   e.preventDefault(); e.stopPropagation();
   if (el.disabled || !RC.ws || RC.ws.readyState !== 1) return;
@@ -3940,9 +3946,26 @@ function renderRemote() {
  else if (!s) h += '<div class="card"><span class="mut">En attente de la console animateur…</span></div>';
  else {
   h += '<div class="rctitle"><span class="kicker">📱 Télécommande' + (s.sess ? ' · ' + esc(s.sess) : '') + '</span><h1>' + esc(s.title || 'LVK Game') + '</h1><span class="mut small">' + s.players + ' joueur' + (s.players > 1 ? 's' : '') + ' connecté' + (s.players > 1 ? 's' : '') + '</span></div>';
-  h += '<div class="card rcctl">' + s.controls + '</div>';
-  if (s.info) h += '<div class="card rcinfo">' + s.info + '</div>';
-  if (s.rank && s.rank.length) h += '<div class="card"><h3>Classement</h3><div class="list" style="gap:6px">' + s.rank.map((r, i) => '<div class="item" style="padding:8px 12px"><span class="num" style="width:28px;height:28px;font-size:14px' + (r.c ? ';background:' + esc(r.c) : '') + '">' + (i + 1) + '</span><span style="flex:1;font-weight:600">' + esc(r.n) + '</span><span class="score">' + fmtPts(r.s) + '</span></div>').join('') + '</div></div>';
+  const parts = {
+   ctl: '<div class="card rcctl">' + s.controls + '</div>',
+   sc: s.scores ? '<div class="card">' + s.scores + '</div>' : '',
+   rk: s.rank && s.rank.length ? '<button type="button" class="btn ghost" data-rclocal="rank" style="width:100%;min-height:52px;font-size:18px">' + (RC.showRank ? '✕ Masquer le classement' : '🏆 Voir le classement sur mon téléphone') + '</button>' + (RC.showRank ? '<div class="card"><div class="list" style="gap:6px">' + s.rank.map((r, i) => '<div class="item" style="padding:8px 12px"><span class="num" style="width:28px;height:28px;font-size:14px' + (r.c ? ';background:' + esc(r.c) : '') + '">' + (i + 1) + '</span><span style="flex:1;font-weight:600">' + esc(r.n) + '</span><span class="score">' + fmtPts(r.s) + '</span></div>').join('') + '</div></div>' : '') : '',
+   inf: s.info ? '<details class="card rcinfo"' + (RC.showInfo ? ' open' : '') + '><summary style="cursor:pointer;font-weight:700">Réponse et question suivante</summary>' + s.info + '</details>' : ''
+  };
+  const head = h + '';
+  let root = $('#app').querySelector(':scope > .rc');
+  const order = s.free ? 'sc' : 'ctl';
+  if (!root || !root.querySelector('[data-rcpart="ctl"]') || root.querySelector('[data-rcpart]').dataset.rcpart !== order) {
+   $('#app').innerHTML = head + (s.free ? ['sc', 'ctl', 'rk', 'inf'] : ['ctl', 'sc', 'rk', 'inf']).map(k => '<div data-rcpart="' + k + '"></div>').join('') + '</div>';
+   root = $('#app').querySelector(':scope > .rc');
+  } else {
+   const tmp = document.createElement('div'); tmp.innerHTML = head + '</div>';
+   const nh = tmp.querySelector('.rchead'), nt = tmp.querySelector('.rctitle'), oh = root.querySelector('.rchead'), ot = root.querySelector('.rctitle');
+   if (nh && oh && oh.innerHTML !== nh.innerHTML) oh.innerHTML = nh.innerHTML;
+   if (nt && ot && ot.innerHTML !== nt.innerHTML) ot.innerHTML = nt.innerHTML;
+  }
+  Object.keys(parts).forEach(k => { const el = root.querySelector('[data-rcpart="' + k + '"]'); if (el && el._h !== parts[k]) { el.innerHTML = parts[k]; el._h = parts[k]; } });
+  return;
  }
  h += '</div>';
  $('#app').innerHTML = h;
