@@ -3037,7 +3037,7 @@ function nextCardHTML(i, label) {
  if (isCrazy() && L.powFor !== i) tags.push('<span class="ntag" style="background:#3A2A10;color:#FFC83D">⚡ Fenêtre de pouvoirs avant (10 s)</span>');
  if (i === L.freezeAt && !L.freezeDone && modeQR()) tags.push('<span class="ntag" style="background:#123A4A;color:#7FE7FF">❄️ Question Freeze juste avant (au hasard)</span>');
  if (needsAnnounce(i)) tags.push('<span class="ntag">📣 Annonce animée avant</span>');
- const txt = r.type === 'quiz' ? it.q : r.type === 'mosaic' ? it.answer : (it.title || '') + ' – ' + (it.artist || '');
+ const txt = r.type === 'quiz' ? it.q : r.type === 'mosaic' ? it.answer : (it.title || '') + (it.artist ? ' – ' + it.artist : '');
  return '<div class="nextc"><span class="kicker" style="color:var(--mosaic)">' + (label || 'À suivre') + ' · ' + unitOf(r) + ' ' + (i + 1) + ' / ' + L.items.length + '</span><div class="btns" style="gap:6px">' + tags.join('') + '</div><span style="font-weight:600">' + esc(txt) + '</span></div>';
 }
 function writtenHTML() {
@@ -3263,6 +3263,7 @@ const ACT = {
  'judge-half': () => judge(true, 0.5),
  'judge-ko': () => judge(false),
  'score': d => adjustScore(d.id, parseInt(d.d, 10)),
+ 'rc-score': d => { const n = parseInt(d.v, 10); if (!isFinite(n) || Math.abs(n) > 1000 || !team(d.id)) return; adjustScore(d.id, n); if (navigator.vibrate) try { navigator.vibrate(15); } catch (e) {} },
  'manual-buzz': d => buzz(d.id),
  'audio-toggle': () => { if (audio.paused) { if (curRound() && curRound().type === 'bingo') { try { audio.play().catch(() => {}); } catch (e) {} } else resumeAudio(); } else pauseAudio(); setTimeout(() => { renderView(); broadcast(); }, 50); }
 };
@@ -3850,7 +3851,7 @@ function qrSVG(text, dark) {
    Télécommande animateur (téléphone)
    ========================================================= */
 let isRemote = false, RSLAST = '';
-const RC_EXTRA = [];
+const RC_EXTRA = ['rc-score', 'manual-buzz'];
 function remoteCardHTML(compact) {
  const u = hostNet && hostNet.kind === 'server' && hostNet.ready ? hostNet.remoteUrl : null;
  const st = remoteCount ? '<span class="status ok">' + remoteCount + ' télécommande' + (remoteCount > 1 ? 's' : '') + ' connectée' + (remoteCount > 1 ? 's' : '') + '</span>' : '<span class="status">Aucune télécommande connectée</span>';
@@ -3860,11 +3861,18 @@ function remoteCardHTML(compact) {
   '<div class="btns" style="align-items:center;flex-wrap:nowrap;gap:16px"><div class="qrbox" style="width:150px;flex:0 0 150px">' + qrSVG(u) + '</div><span class="mut small">Scanne ce QR code avec <b>ton</b> téléphone : tu pilotes la partie (suivant, pause, réponse, classement…) et tu vois les bonnes réponses en te baladant avec ton micro.<br><b style="color:var(--quiz)">Ne le montre pas aux joueurs</b> : il ne s\'affiche jamais sur la TV.</span></div>' +
   '<div class="btns">' + st + '<button type="button" class="btn ghost" style="min-height:36px" data-act="copy-remote">Copier le lien</button></div></div>';
 }
+function remoteScoresHTML() {
+ if (!useTeams() || !SESSION) return '';
+ const b = (t, v, lab) => '<button type="button" class="btn ghost" style="min-height:44px;width:100%;padding:0 4px;font-size:16px" data-act="rc-score" data-id="' + t.id + '" data-v="' + v + '">' + lab + '</button>';
+ return '<div class="card" style="margin-top:12px"><h3>🏆 Scores des équipes</h3><span class="mut small">Touche pour ajouter ou retirer des points : le grand écran se met à jour tout de suite.</span><div class="list" style="gap:8px;margin-top:8px">' +
+  SETUP.teams.map(t => '<div class="item" style="flex-wrap:wrap;padding:10px 12px' + (L.buzz === t.id ? ';outline:3px solid ' + esc(t.color) : '') + '"><span class="dot" style="background:' + esc(t.color) + '"></span><span style="flex:1;font-weight:700">' + esc(t.name) + '</span><span class="score" style="font-size:20px">' + fmtPts(t.score) + '</span><div style="display:grid;grid-template-columns:repeat(' + (L.phase === 'play' && !L.locked.includes(t.id) ? 5 : 4) + ',1fr);gap:6px;width:100%">' + b(t, -50, '−50') + b(t, 50, '+50') + b(t, 100, '+100') + b(t, 500, '+500') +
+   (L.phase === 'play' && !L.locked.includes(t.id) ? '<button type="button" class="btn" style="min-height:44px;width:100%;padding:0 4px;background:' + esc(t.color) + '" data-act="manual-buzz" data-id="' + t.id + '">Buzz</button>' : '') + '</div></div>').join('') + '</div></div>';
+}
 function remoteState() {
  let controls = '', info = '', title = '';
  try {
   title = L.phase === 'lobby' ? 'Accueil' : L.phase === 'end' ? 'Résultats finaux' : (L.phase === 'scores' || L.phase === 'board') ? 'Classement' : curRound() ? (isQuick() ? '' : (isEvent() ? 'Session ' : 'Manche ') + (L.ri + 1) + ' / ' + RL().length + ' · ') + FAM[curRound().type].name : '';
-  controls = controlsHTML();
+  controls = controlsHTML() + remoteScoresHTML();
   info = hostInfoHTML().replace(/<img[^>]*src="data:[^"]*"[^>]*>/g, '');
  } catch (e) { controls = '<span class="mut">Prépare ou lance une partie sur l\'ordinateur.</span>'; }
  let rank = [];
