@@ -137,6 +137,7 @@ input[type=checkbox],input[type=radio]{width:20px;height:20px;accent-color:var(-
 .s-strip{display:flex;gap:14px;flex-wrap:wrap}
 .s-strip div{display:flex;align-items:center;gap:10px;background:#2B1A72;border-radius:16px;padding:12px 20px;font-size:22px;font-weight:600}
 .s-strip div.out{opacity:.35;text-decoration:line-through}
+.s-strip.many{gap:8px}.s-strip.many div{font-size:17px;padding:7px 12px;border-radius:12px}.s-strip.many b{font-size:18px}.s-strip.lots div{font-size:14px;padding:5px 9px}.s-strip.lots b{font-size:15px}
 .s-strip b{font-family:Fredoka,sans-serif;font-size:24px;margin-left:6px}
 .s-mos{display:flex;gap:56px;align-items:center;flex:1;min-height:0}
 .s-mbox{position:relative;width:640px;height:640px;border-radius:28px;overflow:hidden;background:#B79CFF;flex-shrink:0}
@@ -2011,14 +2012,14 @@ function roundTitle(r) {
  if (!r) return '';
  if (r.type === 'quiz') { const names = QUIZ.filter(t => (r.themes || []).includes(t.id)).map(t => t.name); return (r.sommet ? 'Seul au Sommet · ' : '') + (names.length ? names.join(' · ') : 'Aucun thème'); }
  if (r.type === 'mosaic') return r.cat === 'Tous' ? 'Toutes catégories' : r.cat;
- if (r.type === 'blind') return r.source === 'theme' ? ((bTheme(r.theme) || {}).name || 'Thème') : r.source === 'list' ? 'Liste de chansons' : 'Playlist de la soirée';
+ if (r.type === 'blind') return r.source === 'free' ? 'Musique libre' : r.source === 'theme' ? ((bTheme(r.theme) || {}).name || 'Thème') : r.source === 'list' ? 'Liste de chansons' : 'Playlist de la soirée';
  if (r.type === 'bingo') { const th = bTheme(r.theme); return (th ? th.name : 'Bingo') + ' · grilles de ' + (r.grid || 12); }
  return '';
 }
 function available(r) {
  if (r.type === 'quiz') return QUIZ.filter(t => (r.themes || []).includes(t.id)).reduce((n, t) => n + t.questions.length, 0);
  if (r.type === 'mosaic') return DISC.filter(d => r.cat === 'Tous' || d.cat === r.cat).length;
- if (r.type === 'blind') return r.source === 'theme' ? bItems(bTheme(r.theme)).length : r.source === 'list' ? bingoPool().length : PLAYLIST.length;
+ if (r.type === 'blind') return r.source === 'free' ? 999 : r.source === 'theme' ? bItems(bTheme(r.theme)).length : r.source === 'list' ? bingoPool().length : PLAYLIST.length;
  if (r.type === 'bingo') return bItems(bTheme(r.theme)).length;
  return 0;
 }
@@ -2384,6 +2385,7 @@ function buildItems(r) {
   return specialize(r, fresh);
  }
  if (r.type === 'mosaic') { const pool = DISC.filter(d => r.cat === 'Tous' || d.cat === r.cat); const labels = (pool.length >= 4 ? pool : DISC).map(x => x.answer); return shuffle(pool).slice(0, r.count).map(x => r.answer === 'text' ? Object.assign({}, x) : withChoices(Object.assign({}, x), x.answer, labels, r.answer === 'c6' ? 6 : 4)); }
+ if (r.type === 'blind' && r.source === 'free') return Array.from({ length: r.count }, (_, i) => ({ id: 'free' + i, title: 'Extrait n° ' + (i + 1), artist: '', free: true }));
  if (r.type === 'blind') { const th = r.source === 'theme' ? bTheme(r.theme) : null; let src = th ? bItems(th) : r.source === 'list' ? bingoPool() : PLAYLIST; if (th && src.filter(x => x.url).length >= Math.min(r.count, 4)) src = src.filter(x => x.url); const lab = x => x.title + (x.artist && (!th || th.kind === 'song') ? ' – ' + x.artist : ''); const labels = src.map(lab); return shuffle(src).slice(0, r.count).map(x => withChoices(Object.assign({}, x), lab(x), labels)); }
  if (r.type === 'bingo') return bingoPlan(r);
  return [];
@@ -2604,9 +2606,10 @@ function timerText() { const r = curRound(); if (!r) return ''; if (r.type === '
    Rendu de la scène (projection et aperçu)
    ========================================================= */
 function promptFor(cat) { if (cat === 'Drapeau') return 'De quel pays est ce drapeau ?'; if (cat === 'Film en émojis') return 'Quel film se cache derrière ces émojis ?'; if (cat === 'Expression en émojis') return 'Quelle expression se cache derrière ces émojis ?'; if (cat === 'Monument') return 'Quel est ce monument ?'; if (cat === 'Animal') return 'Quel est cet animal ?'; if (cat === 'Plat') return 'Quel est ce plat ?'; if (cat === 'Film') return 'Quel est ce film ?'; if (cat === 'Série TV') return 'Quelle est cette série ?'; if (cat === 'Autre') return 'Qu\'est-ce que c\'est ?'; return 'Qui est-ce ?'; }
+const MAX_TEAMS = 20;
 function stripHTML(st) {
  if (st.teamsOn === false) return '<div class="s-strip">' + (st.ranking || []).slice(0, 5).map((p, i) => '<div><span class="s-dot" style="background:' + esc(p.color) + '"></span>' + (i + 1) + '. ' + en(p) + '<b>' + fmtPts(p.score) + '</b></div>').join('') + '</div>';
- return '<div class="s-strip">' + st.teams.map(t => '<div class="' + (st.locked.includes(t.id) ? 'out' : '') + '"><span class="s-dot" style="background:' + esc(t.color) + '"></span>' + esc(t.name) + '<b>' + fmtPts(t.score) + '</b></div>').join('') + '</div>';
+ return '<div class="s-strip' + (st.teams.length > 8 ? ' many' : '') + (st.teams.length > 14 ? ' lots' : '') + '">' + st.teams.map(t => '<div class="' + (st.locked.includes(t.id) ? 'out' : '') + '"><span class="s-dot" style="background:' + esc(t.color) + '"></span>' + esc(t.name) + '<b>' + fmtPts(t.score) + '</b></div>').join('') + '</div>';
 }
 function bottomHTML(st) {
  let h = '';
@@ -2942,7 +2945,7 @@ function prepView() {
   '<div class="card"><span class="kicker">Nouvelle partie</span><label class="f">Nom de la partie (affiché sur la projection)<input type="text" value="' + esc(SETUP.gameName) + '" data-f="gameName"></label>' +
   '<span class="f" style="font-size:13px;color:var(--mut);font-weight:500">Mode de jeu</span><div class="btns"><button type="button" class="chip' + (SETUP.mode === 'buzzers' ? ' on' : '') + '" aria-pressed="' + (SETUP.mode === 'buzzers') + '" data-act="mode" data-id="buzzers">Buzzers physiques</button><button type="button" class="chip' + (SETUP.mode === 'qr' ? ' on' : '') + '" aria-pressed="' + (SETUP.mode === 'qr') + '" data-act="mode" data-id="qr">QR code + téléphones</button></div>' +
   '<span class="mut small">' + (SETUP.mode === 'qr' ? 'Les joueurs scannent le QR code : ils répondent au quiz sur leur téléphone (A, B, C, D) et buzzent depuis leur téléphone pour la découverte et le blind test. Les buzzers physiques restent utilisables.' : 'Avec les buzzers, c\'est toi qui valides les réponses depuis la console : l\'écran participants affiche le jeu, qui a buzzé et les scores.') + ' Le bingo musical se joue toujours sur téléphone.</span></div>' +
-  '<div class="card"><div class="btns" style="justify-content:space-between"><h2>Équipes</h2><div class="btns"><button type="button" class="btn ghost" data-act="team-add"' + (SETUP.teams.length >= 8 ? ' disabled' : '') + '>+ Ajouter une équipe</button></div></div>' +
+  '<div class="card"><div class="btns" style="justify-content:space-between"><h2>Équipes</h2><div class="btns"><button type="button" class="btn ghost" data-act="team-add"' + (SETUP.teams.length >= MAX_TEAMS ? ' disabled' : '') + '>+ Ajouter une équipe</button></div></div>' +
   '<div class="list">' + SETUP.teams.map(t => '<div class="item"><input type="color" value="' + esc(t.color) + '" data-f="team.color" data-id="' + t.id + '" aria-label="Couleur de ' + esc(t.name) + '"><input type="text" value="' + esc(t.name) + '" data-f="team.name" data-id="' + t.id + '" aria-label="Nom de l\'équipe" style="flex:1;min-width:160px"><span class="mut small">Buzzer</span><span class="keycap">' + esc(keyLabel(t.key)) + '</span><span class="mut small">' + fmtPts(t.score) + ' pts</span><button type="button" class="btn ghost icon" data-act="team-del" data-id="' + t.id + '" aria-label="Supprimer l\'équipe"' + (SETUP.teams.length <= 1 ? ' disabled' : '') + '>' + ICON.del + '</button></div>').join('') + '</div>' +
   '<span class="mut small">Les touches des buzzers se règlent dans « Écrans, buzzers & QR code ».</span></div>' +
   '<div class="card"><h2>Déroulé de la soirée</h2><div class="list">' + (SETUP.rounds.length ? SETUP.rounds.map(roundRow).join('') : '<span class="mut">Aucune manche pour l\'instant.</span>') + '</div>' +
@@ -3185,7 +3188,7 @@ function closeOverlay() { UI.overlay = false; renderApp(); }
 const ACT = {
  'evening-live': () => { if (SESSION) { SESSION = null; resetLive(); } UI.tab = 'live'; renderApp(); broadcast(); sendPState(); },
  'tab': d => { if (d.id === 'home' && SESSION && L.phase === 'lobby') { SESSION = null; resetLive(); broadcast(); sendPState(); } UI.tab = d.id; UI.assigning = null; renderApp(); window.scrollTo(0, 0); },
- 'team-add': () => { const cols = ['#FF9F45', '#44E0F2', '#B79CFF', '#FF6B9A', '#FFFFFF']; const n = SETUP.teams.length; SETUP.teams.push({ id: uid(), name: 'Équipe ' + (n + 1), color: cols[n % cols.length], key: String(n + 1 <= 9 ? n + 1 : ''), score: 0 }); saveSetup(); renderView(); broadcast(); },
+ 'team-add': () => { if (SETUP.teams.length >= MAX_TEAMS) return; const cols = ['#FF9F45', '#44E0F2', '#B79CFF', '#FF6B9A', '#FFFFFF', '#7CE38B', '#FFD447', '#FF5A5A', '#5B8CFF', '#C77DFF', '#2EC4B6', '#FF8FAB', '#A0E426', '#F77F00', '#9AD1FF', '#E0AAFF', '#06D6A0', '#FFB4A2', '#CDB4DB', '#B5E48C']; const n = SETUP.teams.length; const used = SETUP.teams.map(x => (x.color || '').toUpperCase()); const keys = '1234567890azertyuiop'.split(''); const usedK = SETUP.teams.map(x => (x.key || '').toLowerCase()); SETUP.teams.push({ id: uid(), name: 'Équipe ' + (n + 1), color: cols.find(c => !used.includes(c)) || cols[n % cols.length], key: keys.find(k => !usedK.includes(k)) || '', score: 0 }); saveSetup(); renderView(); broadcast(); },
  'team-del': d => { if (SETUP.teams.length <= 1) return; SETUP.teams = SETUP.teams.filter(t => t.id !== d.id); Object.values(PLAYERS).forEach(p => { if (p.team === d.id) { p.team = smallestTeam(); sendYou(p.pid); } }); saveSetup(); renderView(); broadcast(); sendPState(); },
  'scores-reset': () => { SETUP.teams.forEach(t => t.score = 0); Object.values(PLAYERS).forEach(p => { p.score = 0; }); savePlayers(); sendYouAll(); saveSetup(); renderView(); broadcast(); toast('Scores remis à zéro.'); },
  'round-add': d => { const base = d.id === 'bingo' ? { type: 'bingo', count: 24, ptsLine: 200, ptsTwo: 400, ptsFull: 600 } : d.id === 'quiz' ? { type: 'quiz', themes: QUIZ[0] ? [QUIZ[0].id] : [], count: 8, time: 20 } : d.id === 'mosaic' ? { type: 'mosaic', cat: 'Tous', count: 6, grid: 6, speed: 0.6 } : { type: 'blind', count: 10, duration: 30 }; SETUP.rounds.push(Object.assign({ id: uid() }, base)); saveSetup(); renderView(); },
@@ -4436,7 +4439,7 @@ function evRoundRow(r, i) {
  const typeChips = EV_FAMS.map(([id, nm]) => '<button type="button" class="chip' + (r.type === id ? ' on' : '') + '" data-act="ev-type" data-i="' + i + '" data-id="' + id + '">' + nm + '</button>').join('');
  let det = '';
  if (r.type === 'quiz') det = '<label class="f">Thème' + evSel('ev.theme', i, (r.themes || []).length > 1 ? 'all' : (r.themes || [])[0], QUIZ.filter(t => t.questions.length).map(t => [t.id, t.name + ' (' + t.questions.length + ')']).concat([['all', 'Mélange de tous les thèmes']])) + '</label><label class="f">Niveau' + evSel('ev.level', i, Number(r.level) || 0, [[0, 'Tous'], [1, 'Facile'], [2, 'Médium'], [3, 'Difficile']]) + '</label><label class="f">Spéciales' + evSel('ev.special', i, r.special === 0 ? 0 : 1, [[1, 'Oui'], [0, 'Non']]) + '</label><label class="f">Mode' + evSel('ev.qmode', i, r.sommet ? 2 : r.crazy ? 1 : 0, [[0, 'Classique'], [1, 'Quiz Crazy 🤪'], [2, 'Seul au Sommet 🏔']]) + '</label><label class="f">Questions' + evSel('ev.count', i, r.count, [[10, '10'], [12, '12'], [15, '15'], [20, '20']]) + '</label><label class="f">Temps' + evSel('ev.time', i, r.time, [[10, '10 s'], [15, '15 s'], [20, '20 s'], [30, '30 s']]) + '</label>';
- if (r.type === 'blind') det = '<label class="f">Thème' + evSel('ev.source', i, r.source === 'theme' ? 'theme:' + r.theme : r.source, (SETUP.bingoThemes || []).map(t => ['theme:' + t.id, t.name + ' (' + t.items.filter(x => x.url).length + ' musiques)']).concat([['audio', 'Ma playlist audio (' + PLAYLIST.length + ')'], ['list', 'Liste de chansons (' + bingoPool().length + ')']])) + '</label><label class="f">Extraits' + evSel('ev.count', i, r.count, [[10, '10'], [15, '15'], [20, '20']]) + '</label><label class="f">Temps' + evSel('ev.duration', i, r.duration, [[15, '15 s'], [20, '20 s'], [30, '30 s']]) + '</label>';
+ if (r.type === 'blind') det = '<label class="f">Thème' + evSel('ev.source', i, r.source === 'theme' ? 'theme:' + r.theme : r.source, (SETUP.bingoThemes || []).map(t => ['theme:' + t.id, t.name + ' (' + t.items.filter(x => x.url).length + ' musiques)']).concat([['free', 'Musique libre : tu passes la musique toi-même'], ['audio', 'Ma playlist audio (' + PLAYLIST.length + ')'], ['list', 'Liste de chansons (' + bingoPool().length + ')']])) + '</label><label class="f">Extraits' + evSel('ev.count', i, r.count, [[10, '10'], [15, '15'], [20, '20'], [30, '30'], [50, '50']]) + '</label><label class="f">Temps' + evSel('ev.duration', i, r.duration, [[15, '15 s'], [20, '20 s'], [30, '30 s'], [45, '45 s'], [60, '1 min']]) + '</label>';
  if (r.type === 'bingo') det = '<label class="f">Thème' + evSel('ev.btheme', i, r.theme, (SETUP.bingoThemes || []).map(t => [t.id, t.name + ' (' + t.items.length + ')'])) + '</label><label class="f">Grilles' + evSel('ev.grid', i, r.grid || 12, [[12, '12 cases'], [16, '16 cases']]) + '</label><label class="f">Gagnant vers le' + evSel('ev.count', i, r.count, [[20, '20ᵉ morceau'], [25, '25ᵉ morceau'], [30, '30ᵉ morceau']]) + '</label><label class="f">Gagnants' + evSel('ev.winners', i, r.winners || 1, [[1, '1'], [2, '2 max']]) + '</label>';
  if (r.type === 'mosaic') det = '<label class="f">Catégorie' + evSel('ev.cat', i, r.cat, [['Tous', 'Toutes (' + DISC.length + ')']].concat(CATS.filter(c => DISC.some(d => d.cat === c)).map(c => [c, c]))) + '</label><label class="f">Images' + evSel('ev.count', i, r.count, [[5, '5'], [8, '8'], [10, '10'], [15, '15']]) + '</label><label class="f">Réponse' + evSel('ev.answer', i, r.answer || 'c4', [['c4', '4 choix'], ['c6', '6 choix'], ['text', 'Réponse écrite']]) + '</label>';
  const ok = roundReadyFor(r);
@@ -4483,7 +4486,8 @@ function pickView() {
  if (f.id === 'blind') {
   const nList = bingoPool().length;
   body = '<div class="tiles small">' + (SETUP.bingoThemes || []).map(t => { const na = t.items.filter(x => x.url).length; return '<button type="button" class="tile" style="--c:' + f.color + '" data-act="pick" data-id="' + esc(t.id) + '"><span class="tile-n">' + esc(t.name) + '</span><span class="tile-d">' + t.items.length + ' titres · ' + (na ? na + ' avec musique' : 'pas encore de musique') + '</span></button>'; }).join('') + '</div><span class="kicker" style="margin-top:8px">Autres sources</span><div class="tiles small"><button type="button" class="tile" style="--c:' + f.color + '" data-act="pick" data-id="audio"><span class="tile-n">Mes fichiers audio</span><span class="tile-d">' + (PLAYLIST.length ? PLAYLIST.length + ' morceaux chargés · joués par l\'appli' : 'Aucun chargé : touche pour en ajouter') + '</span></button>' +
-   '<button type="button" class="tile" style="--c:' + f.color + '" data-act="pick" data-id="list"><span class="tile-n">Liste de chansons</span><span class="tile-d">' + nList + ' chansons · tu lances la musique (Spotify, YouTube…)</span></button></div>';
+   '<button type="button" class="tile" style="--c:' + f.color + '" data-act="pick" data-id="list"><span class="tile-n">Liste de chansons</span><span class="tile-d">' + nList + ' chansons · tu lances la musique (Spotify, YouTube…)</span></button>' +
+   '<button type="button" class="tile" style="--c:' + f.color + '" data-act="pick" data-id="free"><span class="tile-n">🎛️ Musique libre</span><span class="tile-d">Tu passes la musique toi-même · l\'appli gère les buzzers et les points</span></button></div>';
  }
  return '<div class="flow"><div class="btns">' + backBtn('home', 'Accueil') + '</div><div class="flow-h"><span class="tile-ic" style="background:' + f.color + '">' + famIcon(f, 28) + '</span><div><span class="kicker" style="color:' + f.color + '">' + f.name + '</span><h1 style="font-size:30px">' + (f.id === 'quiz' || f.id === 'bingo' || f.id === 'blind' ? 'Choisis un thème' : f.id === 'mosaic' ? 'Choisis une catégorie' : 'D\'où vient la musique ?') + '</h1></div></div>' + body + '</div>';
 }
